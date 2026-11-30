@@ -1,0 +1,175 @@
+<div class="space-y-6">
+    <div>
+        <h2 class="text-2xl font-bold mb-2 tracking-wide" style="color: white;">Ваша статистика</h2>
+        <p class="text-sm mb-6" style="color: #666;">Ваш экологический вклад и экономия от полученных вещей</p>
+    </div>
+
+    <div style="background-color: #1A1A1A; border: 1px solid #262626;" class="p-6 rounded-lg">
+        <div class="flex items-center gap-4 mb-4">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background-color: #262626;">
+                <svg class="w-6 h-6" fill="none" stroke="#D2C4B3" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold" style="color: white;">Ваша экономия</h3>
+                <p class="text-sm" style="color: #666;">Сумма, которую вы сэкономили, получив эти вещи</p>
+            </div>
+        </div>
+        <div class="text-3xl font-bold" style="color: #D2C4B3;">
+            ~ {{ total_savings|floatformat:0|default:"0" }} руб.
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        
+        <div style="background-color: #1A1A1A; border: 1px solid #262626;" class="p-5 rounded-lg">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #1e3a5f;">
+                    <svg width="20" height="20" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M25.0513 0.9636c-0.1298 -0.1517 -0.291 -0.2734 -0.4724 -0.3569C24.3977 0.5232 24.2003 0.48 24.0006 0.48s-0.397 0.0432 -0.5783 0.1267c-0.1813 0.0835 -0.3425 0.2052 -0.4724 0.3569C19.3004 5.2321 7.4007 19.9894 7.4007 30.9207 7.4007 41.1074 13.8145 47.52 24 47.52c10.1856 0 16.5993 -6.4126 16.5993 -16.5993 0 -10.9313 -11.8995 -25.6886 -15.548 -29.9571Zm0.7931 40.5623c-0.2216 0.0004 -0.44 -0.0523 -0.6369 -0.1539 -0.197 -0.1015 -0.3666 -0.2488 -0.4947 -0.4296 -0.1281 -0.1807 -0.211 -0.3896 -0.2415 -0.6091 -0.0306 -0.2194 -0.008 -0.4429 0.0659 -0.6518 0.0943 -0.2726 0.2722 -0.5085 0.5083 -0.6741 0.2362 -0.1655 0.5185 -0.2524 0.807 -0.2481 1.831 -0.004 3.5857 -0.7331 4.8805 -2.0277 1.2948 -1.2948 2.0238 -3.0496 2.0277 -4.8807 -0.0041 -0.2883 0.0827 -0.5706 0.2483 -0.8068s0.4015 -0.414 0.6739 -0.5083c0.2089 -0.0739 0.4326 -0.0966 0.652 -0.0661 0.2194 0.0306 0.4282 0.1135 0.609 0.2416 0.1807 0.1282 0.328 0.2977 0.4296 0.4947 0.1016 0.1969 0.1543 0.4154 0.1538 0.6369 -0.0028 2.5673 -1.0237 5.0286 -2.839 6.8438 -1.8154 1.8153 -4.2766 2.8364 -6.8439 2.8392Z" fill="#60a5fa" stroke-width="1"/>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold" style="color: white;">Вода</h4>
+                    <p class="text-xs" style="color: #666;">Сэкономлено литров</p>
+                </div>
+            </div>
+            <div class="text-2xl font-bold" style="color: #60a5fa;">
+                {{ water_saved|floatformat:0|default:"0" }} л
+            </div>
+            <p class="text-xs mt-2" style="color: #666;">
+                {% if clothing_count > 0 %}
+                Получено {{ clothing_count }} единиц(ы) одежды
+                {% else %}
+                Получайте одежду, чтобы экономить воду
+                {% endif %}
+            </p>
+        </div>
+
+        <div style="background-color: #1A1A1A; border: 1px solid #262626;" class="p-5 rounded-lg">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #14532d;">
+                    <svg width="20" height="20" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4.13801 3.84922C4.2764 2.39109 5.50531 1.25 7 1.25s2.7236 1.14109 2.86199 2.59922c0.02311 0.24352 0.18611 0.45117 0.41721 0.53139 0.9298 0.32275 1.5958 1.2066 1.5958 2.24439C11.875 7.93668 10.8117 9 9.5 9h-5C3.18832 9 2.125 7.93668 2.125 6.625c0 -1.03779 0.66599 -1.92164 1.59577 -2.24439 0.23108 -0.08022 0.39413 -0.28787 0.41724 -0.53139ZM7 0C4.98724 0 3.31172 1.44115 2.94812 3.34823 1.72312 3.9294 0.875 5.17748 0.875 6.625c0 2.00203 1.62297 3.625 3.625 3.625h1.625v2.8751c0 0.4833 0.39175 0.875 0.875 0.875s0.875 -0.3917 0.875 -0.875V10.25H9.5c2.002 0 3.625 -1.62297 3.625 -3.625 0 -1.44752 -0.8481 -2.6956 -2.0731 -3.27677C10.6883 1.44116 9.01276 0 7 0Z" fill="#4ade80" fill-rule="evenodd" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold" style="color: white;">Деревья</h4>
+                    <p class="text-xs" style="color: #666;">Сохранено деревьев</p>
+                </div>
+            </div>
+            <div class="text-2xl font-bold" style="color: #4ade80;">
+                {{ trees_saved|floatformat:2|default:"0" }}
+            </div>
+            <p class="text-xs mt-2" style="color: #666;">
+                {% if books_count > 0 %}
+                Получено {{ books_count }} книг(и)
+                {% else %}
+                Получайте книги, чтобы сохранять деревья
+                {% endif %}
+            </p>
+        </div>
+
+        <div style="background-color: #1A1A1A; border: 1px solid #262626;" class="p-5 rounded-lg">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #422006;">
+                    <svg class="w-5 h-5" fill="none" stroke="#fbbf24" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold" style="color: white;">Нефть</h4>
+                    <p class="text-xs" style="color: #666;">Сэкономлено литров</p>
+                </div>
+            </div>
+            <div class="text-2xl font-bold" style="color: #fbbf24;">
+                {{ oil_saved|floatformat:1|default:"0" }} л
+            </div>
+            <p class="text-xs mt-2" style="color: #666;">
+                {% if shoes_count > 0 %}
+                Получено {{ shoes_count }} пар(ы) обуви
+                {% else %}
+                Получайте обувь, чтобы экономить нефть
+                {% endif %}
+            </p>
+        </div>
+
+        <div style="background-color: #1A1A1A; border: 1px solid #262626;" class="p-5 rounded-lg">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #374151;">
+                    <svg class="w-5 h-5" fill="none" stroke="#9ca3af" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold" style="color: white;">CO2</h4>
+                    <p class="text-xs" style="color: #666;">Предотвращено выбросов</p>
+                </div>
+            </div>
+            <div class="text-2xl font-bold" style="color: #9ca3af;">
+                {{ co2_saved|floatformat:1|default:"0" }} кг
+            </div>
+            <p class="text-xs mt-2" style="color: #666;">
+                Общий экологический вклад
+            </p>
+        </div>
+
+        <div style="background-color: #1A1A1A; border: 1px solid #262626;" class="p-5 rounded-lg">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #4c1d95;">
+                    <svg class="w-5 h-5" fill="none" stroke="#a78bfa" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold" style="color: white;">Энергия</h4>
+                    <p class="text-xs" style="color: #666;">Сэкономлено кВт*ч</p>
+                </div>
+            </div>
+            <div class="text-2xl font-bold" style="color: #a78bfa;">
+                {{ energy_saved|floatformat:0|default:"0" }} кВт*ч
+            </div>
+            <p class="text-xs mt-2" style="color: #666;">
+                Энергия на производство новых вещей
+            </p>
+        </div>
+
+        <div style="background-color: #1A1A1A; border: 1px solid #262626;" class="p-5 rounded-lg">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #1e293b;">
+                    <svg class="w-5 h-5" fill="none" stroke="#D2C4B3" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold" style="color: white;">Всего получено</h4>
+                    <p class="text-xs" style="color: #666;">Завершенных сделок</p>
+                </div>
+            </div>
+            <div class="text-2xl font-bold" style="color: #D2C4B3;">
+                {{ total_completed_deals|default:"0" }}
+            </div>
+            <p class="text-xs mt-2" style="color: #666;">
+                Вещей получили вторую жизнь
+            </p>
+        </div>
+    </div>
+
+    <div style="background-color: #0C0C0C; border: 1px solid #262626;" class="p-4 rounded-lg">
+        <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="#666" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div>
+                <p class="text-xs" style="color: #666;">
+                    <strong style="color: #999;">Как рассчитывается статистика:</strong><br>
+                    Одежда: ~2700 л воды и ~10 кг CO2 на единицу, средняя стоимость ~2000 руб.<br>
+                    Обувь: ~8 л нефти и ~14 кг CO2 на пару, средняя стоимость ~3000 руб.<br>
+                    Книги: ~0.05 дерева и ~2.5 кг CO2 на книгу, средняя стоимость ~500 руб.<br>
+                    Данные основаны на исследованиях экологического следа производства товаров.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

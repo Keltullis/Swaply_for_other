@@ -1,0 +1,142 @@
+{% for message in messages %}
+
+{% if message.is_system and message.deal %}
+<div class="mb-3 sm:mb-4 flex justify-center">
+    <div onclick="openDealModal({{ message.deal.id }})"
+         class="cursor-pointer max-w-[90%] sm:max-w-sm w-full rounded-lg border border-dashed overflow-hidden bg-[#1A1A1A] border-[#D2C4B3] hover:border-[#D2C4B3]/70 transition-colors block group">
+        
+        <div class="px-3 sm:px-4 py-2 flex items-center gap-2" style="background-color: rgba(210, 196, 179, 0.1);">
+            <svg class="w-3.5 h-3.5 text-[#D2C4B3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span class="text-[10px] sm:text-xs font-semibold text-[#D2C4B3] font-mono">НОВАЯ СДЕЛКА</span>
+        </div>
+        <div class="p-3 sm:p-4">
+            <p class="text-xs sm:text-sm font-bold text-[#D2C4B3] font-mono mb-2">{{ message.deal.deal_code }}</p>
+            <p class="text-xs sm:text-sm text-white mb-3">{{ message.deal.product.name }}</p>
+            <div class="space-y-1.5 text-xs">
+                <div class="flex items-center gap-2 text-gray-400">
+                    <svg class="w-3 h-3 text-[#D2C4B3] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span class="truncate">{{ message.deal.meeting_place }}</span>
+                </div>
+                <div class="flex items-center gap-2 text-gray-400">
+                    <svg class="w-3 h-3 text-[#D2C4B3] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    {{ message.deal.meeting_date|date:"d.m.Y H:i" }}
+                </div>
+            </div>
+            {% if message.deal.initiator_note %}
+            <div class="mt-2 pt-2 border-t border-dashed border-[#262626]"><p class="text-[10px] text-gray-500 italic">"{{ message.deal.initiator_note }}"</p></div>
+            {% endif %}
+            <div class="mt-2 pt-2 border-t border-dashed border-[#262626] flex items-center justify-between mb-3">
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold
+                    {% if message.deal.status == 'active' %}bg-blue-500/20 text-blue-400 border border-blue-500/30
+                    {% elif message.deal.status == 'completed' %}bg-[#D2C4B3]/20 text-[#D2C4B3] border border-[#D2C4B3]/30
+                    {% elif message.deal.status == 'cancelled' %}bg-red-500/20 text-red-400 border border-red-500/30{% endif %}">
+                    {{ message.deal.get_status_display }}
+                </span>
+                <span class="text-[10px] text-gray-600 font-mono js-local-time" data-timestamp="{{ message.created_at.timestamp }}">{{ message.created_at|date:"H:i" }}</span>
+            </div>
+            <div class="w-full py-2 bg-[#262626] group-hover:bg-[#D2C4B3] text-gray-300 group-hover:text-black text-[11px] font-bold uppercase tracking-wider text-center rounded-lg transition-colors">
+                Открыть
+            </div>
+        </div>
+    </div>
+</div>
+
+{% elif message.is_system %}
+<div class="mb-2 flex justify-center">
+    <div class="px-3 py-1.5 rounded-full bg-[#1A1A1A]/60 border border-[#262626]/50">
+        <p class="text-[11px] text-gray-500 text-center">{{ message.text }}</p>
+    </div>
+</div>
+
+{% else %}
+<div class="mb-2 sm:mb-3 flex {% if message.sender == request.user %}justify-end{% else %}justify-start{% endif %} msg-wrapper group relative"
+     data-msg-id="{{ message.id }}"
+     data-msg-sender-id="{{ message.sender.id }}"
+     data-msg-text="{{ message.text }}"
+     data-msg-pinned="{% if message.is_pinned %}true{% else %}false{% endif %}"
+     data-msg-sender-name="{% if message.sender.first_name %}{{ message.sender.first_name }}{% else %}{{ message.sender.email }}{% endif %}">
+    <div class="max-w-[85%] sm:max-w-[75%] md:max-w-[65%] lg:max-w-md relative">
+
+        {% if message.reply_to %}
+        <div class="mb-0.5 px-2.5 py-1 rounded-t-lg border-l-2 border-[#D2C4B3] {% if message.sender == request.user %}bg-[#D2C4B3]/10{% else %}bg-[#262626]/50{% endif %} cursor-pointer" onclick="scrollToMessage({{ message.reply_to.id }})">
+            <p class="text-[10px] text-[#D2C4B3] font-semibold">{% if message.reply_to.sender.first_name %}{{ message.reply_to.sender.first_name }}{% else %}{{ message.reply_to.sender.email }}{% endif %}</p>
+            <p class="text-[10px] text-gray-400 truncate">{{ message.reply_to.text|truncatechars:60 }}</p>
+        </div>
+        {% endif %}
+
+        <div class="{% if message.sender == request.user %}bg-[#D2C4B3] text-black{% else %}bg-[#1A1A1A] border border-dashed border-[#262626] text-white{% endif %} rounded-lg px-3 py-2 msg-bubble relative">
+
+            {% with images=message.images.all %}
+            {% if images %}
+            <div class="flex gap-1 mb-1.5 -mx-1 -mt-0.5 overflow-x-auto" style="scrollbar-width: none;">
+                {% for img in images %}
+                <img src="{{ img.image.url }}" alt="Фото"
+                     class="rounded-md object-cover cursor-pointer hover:opacity-90 transition-opacity flex-shrink-0 {% if images|length == 1 %}w-full max-w-full max-h-64{% else %}w-24 h-24 sm:w-32 sm:h-32{% endif %}"
+                     onclick="openLightbox('{{ img.image.url }}')">
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% if message.text %}
+            <p class="text-[13px] sm:text-sm whitespace-pre-wrap break-words msg-text leading-relaxed">{{ message.text }}</p>
+            {% endif %}
+
+            <div class="flex items-center gap-1 mt-0.5 {% if message.sender == request.user %}justify-end{% endif %}">
+                {% if message.is_edited %}
+                <span class="text-[9px] {% if message.sender == request.user %}text-black/40{% else %}text-gray-500{% endif %} italic">изм.</span>
+                {% endif %}
+                {% if message.is_pinned %}
+                <svg class="w-2.5 h-2.5 {% if message.sender == request.user %}text-black/40{% else %}text-[#D2C4B3]{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                {% endif %}
+                <span class="text-[9px] {% if message.sender == request.user %}text-black/40{% else %}text-gray-600{% endif %} font-mono js-local-time" data-timestamp="{{ message.created_at.timestamp }}">{{ message.created_at|date:"H:i" }}</span>
+            </div>
+        </div>
+
+        {% with reactions=message.reactions.all %}
+        {% if reactions %}
+        <div class="flex flex-wrap gap-1 mt-1 {% if message.sender == request.user %}justify-end{% endif %} reactions-container" data-msg-id="{{ message.id }}">
+            {% regroup reactions by emoji as emoji_groups %}
+            {% for group in emoji_groups %}
+            <button class="reaction-btn inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs bg-[#1A1A1A] border border-[#262626] hover:border-[#D2C4B3] transition-colors cursor-pointer"
+                    data-emoji="{{ group.grouper }}" data-msg-id="{{ message.id }}"
+                    onclick="toggleReaction({{ message.id }}, '{{ group.grouper }}')">
+                {% for reaction in group.list|slice:":3" %}
+                {% if reaction.user.profile.avatar %}
+                <img src="{{ reaction.user.profile.avatar.url }}" class="w-3.5 h-3.5 rounded-full object-cover flex-shrink-0" alt="">
+                {% else %}
+                <span class="w-3.5 h-3.5 rounded-full bg-[#262626] text-[7px] text-[#D2C4B3] font-semibold flex items-center justify-center flex-shrink-0">
+                    {% if reaction.user.first_name and reaction.user.last_name %}
+                        {{ reaction.user.first_name.0|upper }}{{ reaction.user.last_name.0|upper }}
+                    {% elif reaction.user.email %}
+                        {{ reaction.user.email.0|upper }}
+                    {% else %}
+                        ?
+                    {% endif %}
+                </span>
+                {% endif %}
+                {% endfor %}
+                {% if group.list|length > 3 %}
+                <span class="text-[9px] text-gray-400 ml-0.5">+{{ group.list|length|add:"-3" }}</span>
+                {% endif %}
+                <span>{{ group.grouper }}</span>
+                <span class="text-gray-400 text-[10px]">{{ group.list|length }}</span>
+            </button>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+    </div>
+</div>
+{% endif %}
+
+{% empty %}
+<div class="text-center text-gray-600 py-8">
+    <svg class="mx-auto w-10 h-10 sm:w-12 sm:h-12 text-[#262626] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+    </svg>
+    <p class="font-mono text-xs sm:text-sm">Нет сообщений. Начните диалог!</p>
+</div>
+{% endfor %}

@@ -1,0 +1,77 @@
+{% load tz %}
+
+
+{% if session.status == 'bot' and show_faq_buttons %}
+<div class="mb-4">
+    <p class="text-xs text-gray-500 text-center mb-3">Выберите вопрос или напишите свой:</p>
+    <div class="flex flex-col gap-2">
+        {% for faq in faqs %}
+        <button hx-post="{% url 'support:select_faq' %}"
+                hx-vals='{"faq_id": "{{ faq.id }}"}'
+                hx-target="#support-messages"
+                hx-swap="innerHTML"
+                class="support-faq-btn w-full px-4 py-3 text-sm bg-[#1A1A1A] text-gray-300 rounded-lg hover:bg-[#262626] hover:text-white transition-colors text-left border border-[#262626]">
+            {{ faq.question }}
+        </button>
+        {% endfor %}
+    </div>
+</div>
+<script>
+
+(function() {
+    var csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (!csrfToken) {
+        csrfToken = document.querySelector('meta[name="csrf-token"]');
+        csrfToken = csrfToken ? csrfToken.getAttribute('content') : null;
+    } else {
+        csrfToken = csrfToken.value;
+    }
+    
+    if (csrfToken) {
+        document.querySelectorAll('.support-faq-btn').forEach(function(btn) {
+            btn.setAttribute('hx-headers', JSON.stringify({'X-CSRFToken': csrfToken}));
+        });
+        htmx.process(document.body);
+    }
+})();
+</script>
+{% endif %}
+
+
+{% for message in messages %}
+<div class="flex {% if message.sender == 'user' %}justify-end{% else %}justify-start{% endif %}">
+    <div class="max-w-[80%] {% if message.sender == 'user' %}bg-[#D2C4B3] text-black{% elif message.sender == 'manager' %}bg-[#1E3A5F] text-white{% elif message.sender == 'system' %}bg-[#262626] text-gray-400 text-center w-full max-w-full{% else %}bg-[#1A1A1A] text-white{% endif %} rounded-lg px-4 py-2">
+        
+        {% if message.sender == 'manager' and message.manager %}
+        <div class="flex items-center gap-2 mb-1 pb-1 border-b border-white/10">
+            {% if message.manager.avatar_url %}
+            <img src="{{ message.manager.avatar_url }}" alt="" class="w-5 h-5 rounded-full">
+            {% else %}
+            <div class="w-5 h-5 rounded-full bg-[#D2C4B3] flex items-center justify-center">
+                <i data-lucide="user" class="w-3 h-3 text-black"></i>
+            </div>
+            {% endif %}
+            <span class="text-xs text-[#D2C4B3]">{{ message.manager.display_name }}</span>
+        </div>
+        {% elif message.sender == 'bot' %}
+        <div class="flex items-center gap-2 mb-1 pb-1 border-b border-white/10">
+            <div class="w-5 h-5 rounded-full bg-[#333] flex items-center justify-center">
+                <i data-lucide="bot" class="w-3 h-3 text-white"></i>
+            </div>
+            <span class="text-xs text-gray-400">Бот-помощник</span>
+        </div>
+        {% endif %}
+        
+        <p class="text-sm whitespace-pre-wrap">{{ message.text }}</p>
+        
+        <p class="text-[10px] {% if message.sender == 'user' %}text-black/50{% elif message.sender == 'system' %}text-gray-500{% else %}text-gray-500{% endif %} mt-1"
+           data-utc-time="{{ message.created_at|date:'c' }}">
+            {{ message.created_at|time:"H:i" }}
+        </p>
+    </div>
+</div>
+{% empty %}
+<div class="text-center text-gray-500 text-sm py-8">
+    Начните разговор!
+</div>
+{% endfor %}

@@ -1,0 +1,811 @@
+<div style="background-color: #1A1A1A; border: 1px solid #262626;" class="p-4 md:p-6 rounded-lg shadow-lg">
+    <h2 class="text-xl md:text-2xl font-bold mb-2 tracking-wide" style="color: white;">
+        {% if editing %}Редактировать объявление{% else %}Создать объявление{% endif %}
+    </h2>
+    <p class="text-sm mb-6" style="color: #666;">Загружайте фото и заполняйте поля для {% if editing %}редактирования{% else %}создания{% endif %} объявления</p>
+
+    <form method="post" enctype="multipart/form-data"
+          id="create-listing-form"
+          autocomplete="off"
+          {% if editing %}
+          hx-post="{% url 'users:edit_listing' product.id %}"
+          {% else %}
+          hx-post="{% url 'users:create_listing' %}"
+          {% endif %}
+          hx-encoding="multipart/form-data"
+          hx-on::after-request="if(event.detail.successful) {
+              setTimeout(function() {
+                  resetAllFormFields();
+                  htmx.ajax('GET', '{% url 'users:my_listings' %}', {target: '#profile-main-content', swap: 'innerHTML', pushUrl: true});
+              }, 100);
+          }">
+        {% csrf_token %}
+        <input type="hidden" name="total_stock" value="{% if editing %}{{ product.total_stock }}{% else %}1{% endif %}">
+
+        <div id="form-errors" class="hidden bg-red-900/50 border border-red-500 rounded p-3 mb-4">
+            <p class="text-red-400 text-sm font-medium mb-2">Ошибки при заполнении:</p>
+            <div id="error-list"></div>
+        </div>
+
+        {% if form.errors %}
+        <div class="bg-red-900/50 border border-red-500 rounded p-3 mb-4">
+            <p class="text-red-400 text-sm font-medium mb-2">Ошибки при заполнении:</p>
+            {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                    <p class="text-red-400 text-xs">{{ field }}: {{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="space-y-5">
+
+            <div>
+                <label class="block text-sm font-medium mb-2" style="color: white;">Главное фото</label>
+                <div id="main-image-dropzone"
+                     class="relative border-2 border-dashed border-[#262626] hover:border-[#D2C4B3] rounded-lg p-4 md:p-6 text-center transition-colors cursor-pointer"
+                     onclick="document.getElementById('main-image-input').click()">
+                    <div id="main-image-placeholder" {% if editing and product.main_image %}class="hidden"{% endif %}>
+                        <svg class="mx-auto mb-3 w-10 h-10" style="color: #666;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <p class="text-sm" style="color: #666;">Нажмите для загрузки фото</p>
+                        <p class="text-xs mt-1" style="color: #444;">JPEG, PNG, WebP</p>
+                    </div>
+                    <div id="main-image-preview" {% if not editing or not product.main_image %}class="hidden"{% endif %}>
+                        <div class="flex flex-col md:flex-row gap-4 items-center md:items-start">
+                            <div class="flex-shrink-0">
+                                <img id="main-image-preview-img" 
+                                     src="{% if editing and product.main_image %}{{ product.main_image.url }}{% endif %}" 
+                                     alt="Превью"
+                                     class="w-32 h-32 object-cover rounded border border-[#262626]">
+                            </div>
+                            <div class="flex-1 text-center md:text-left">
+                                <p class="text-sm font-medium" style="color: #999;">Фото загружено</p>
+                                <button type="button" onclick="event.stopPropagation(); resetMainImage()"
+                                        class="mt-3 text-xs px-3 py-1 border border-[#262626] hover:border-red-500 text-gray-400 hover:text-red-400 rounded transition-colors">
+                                    Загрузить другое фото
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <input type="file" name="main_image" id="main-image-input"
+                       accept="image/jpeg,image/png,image/webp"
+                       class="hidden"
+                       onchange="handleMainImageUpload(this)">
+                {% if form.main_image.errors %}
+                    <p class="text-red-400 text-sm mt-1">{{ form.main_image.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2" style="color: white;">Название</label>
+                <input type="text" name="name" id="product-name"
+                       class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white placeholder-gray-500 py-2 px-3 rounded text-sm focus:outline-none focus:ring-0"
+                       value="{% if editing %}{{ product.name }}{% endif %}"
+                       placeholder="Введите название">
+                {% if form.name.errors %}
+                    <p class="text-red-400 text-sm mt-1">{{ form.name.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2" style="color: white;">Категория</label>
+                <select name="category" id="category-select"
+                        onchange="handleCategoryChange(this.value)"
+                        class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white py-2 px-3 rounded text-sm focus:outline-none focus:ring-0">
+                    <option value="">Выберите категорию</option>
+                    {% for choice in form.category.field.choices %}
+                        {% if choice.0 %}
+                        <option value="{{ choice.0 }}" {% if editing and product.category.id == choice.0 %}selected{% endif %}>
+                            {{ choice.1 }}
+                        </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                {% if form.category.errors %}
+                    <p class="text-red-400 text-sm mt-1">{{ form.category.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div id="subcategory-section" class="hidden">
+                <label class="block text-sm font-medium mb-2" style="color: white;">
+                    Подкатегория
+                    <span style="color: #999;" class="text-xs font-normal">(нужно для экологической статистики)</span>
+                </label>
+                <select name="sub_category" id="sub-category-select"
+                        class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white py-2 px-3 rounded text-sm focus:outline-none focus:ring-0">
+                    <option value="">Выберите подкатегорию</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2" style="color: white;">Цвет (необязательно)</label>
+                <input type="text" name="color"
+                       class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white placeholder-gray-500 py-2 px-3 rounded text-sm focus:outline-none focus:ring-0"
+                       value="{% if editing %}{{ product.color|default:'' }}{% endif %}"
+                       placeholder="Например: черный, красный">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2" style="color: white;">Описание</label>
+                <textarea name="description"
+                          class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white placeholder-gray-500 py-2 px-3 rounded text-sm focus:outline-none focus:ring-0"
+                          rows="4"
+                          style="resize: none;"
+                          placeholder="Опишите предмет: что это, в каком состоянии, есть ли дефекты...">{% if editing %}{{ product.description|default:'' }}{% endif %}</textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2" style="color: white;">
+                    Дополнительные фото
+                    <span style="color: #999;" class="text-xs font-normal">(необязательно)</span>
+                </label>
+                <input type="file" name="additional_images" multiple accept="image/*"
+                       id="additional-images-hidden" style="display: none;">
+                <button type="button"
+                        onclick="document.getElementById('additional-images-trigger').click()"
+                        class="w-full border-2 border-dashed border-[#262626] hover:border-[#D2C4B3] py-3 px-4 text-sm text-gray-400 hover:text-[#D2C4B3] transition-colors rounded">
+                    + Добавить фото
+                </button>
+                <input type="file" multiple accept="image/jpeg,image/png,image/webp"
+                       id="additional-images-trigger"
+                       style="display: none;"
+                       onchange="addImages(this)">
+                <p class="text-xs mt-1" style="color: #666;">
+                    Можно загрузить до 5 фотографий.
+                    <span id="image-count" class="font-semibold" style="color: #D2C4B3;"></span>
+                </p>
+                <div id="images-preview" class="grid grid-cols-5 gap-2 mt-3"></div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2" style="color: white;">Количество</label>
+                <input type="number" name="total_stock"
+                       class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white py-2 px-3 rounded text-sm focus:outline-none focus:ring-0"
+                       value="{% if editing %}{{ product.total_stock }}{% else %}1{% endif %}"
+                       min="1">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2" style="color: white;">Состояние</label>
+                <select name="condition"
+                        class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white py-2 px-3 rounded text-sm focus:outline-none focus:ring-0">
+                    <option value="">Выберите состояние</option>
+                    {% for choice in form.condition.field.choices %}
+                        {% if choice.0 %}
+                        <option value="{{ choice.0 }}" {% if editing and product.condition == choice.0 %}selected{% endif %}>
+                            {{ choice.1 }}
+                        </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2" style="color: white;">
+                    Материал (необязательно)
+                </label>
+                <input type="text" name="material"
+                       class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white placeholder-gray-500 py-2 px-3 rounded text-sm focus:outline-none focus:ring-0"
+                       value="{% if editing %}{{ product.material|default:'' }}{% endif %}"
+                       placeholder="Например: хлопок, пластик, металл">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2" style="color: white;">
+                    Бренд (необязательно)
+                </label>
+                <input type="text" name="brand"
+                       class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white placeholder-gray-500 py-2 px-3 rounded text-sm focus:outline-none focus:ring-0"
+                       value="{% if editing %}{{ product.brand|default:'' }}{% endif %}"
+                       placeholder="Например: Nike, Samsung, IKEA">
+            </div>
+
+            <div id="sizes-section">
+                <div id="clothing-sizes-block" class="hidden">
+                    <label class="block text-sm font-medium mb-2" style="color: white;">Размер (обязательно для одежды)</label>
+                    <div id="size-error" class="text-red-400 text-sm mb-2 hidden">Выберите размер или отметьте "Размер неизвестен"</div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" id="numeric-size-checkbox"
+                                       onchange="toggleNumericSize()"
+                                       class="border-gray-300 focus:ring-gray-900">
+                                <span class="text-sm" style="color: #ccc;">Указать размер цифрой</span>
+                            </label>
+                            <div id="numeric-size-container" class="mt-2 hidden">
+                                <input type="text" id="numeric-size-input"
+                                       placeholder="Например: 42, 44, 46 или 42.5"
+                                       inputmode="decimal"
+                                       pattern="[0-9]*[.,]?[0-9]*"
+                                       value=""
+                                       autocomplete="off"
+                                       class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white placeholder-gray-500 py-2 px-3 rounded text-sm focus:outline-none focus:ring-0">
+                                <p class="text-xs mt-1" style="color: #666;">Российский числовой размер (можно дробный, например 42,5)</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" id="custom-size-checkbox"
+                                       onchange="toggleCustomSizeInput()"
+                                       class="border-gray-300 focus:ring-gray-900">
+                                <span class="text-sm" style="color: #ccc;">Другой размер (текстом)</span>
+                            </label>
+                            <div id="custom-size-input-container" class="mt-2 hidden">
+                                <input type="text" id="custom-size-input"
+                                       placeholder="Например: M/L, 38-40, One Size"
+                                       value=""
+                                       autocomplete="off"
+                                       class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white placeholder-gray-500 py-2 px-3 rounded text-sm focus:outline-none focus:ring-0">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="flex items-center space-x-2 p-2 rounded" style="background-color: #262626;">
+                                <input type="checkbox" name="no_size" id="no-size-checkbox"
+                                       onchange="toggleNoSize()"
+                                       class="border-gray-300 focus:ring-gray-900">
+                                <span class="text-sm font-medium" style="color: #ccc;">Размер неизвестен</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="shoes-sizes-block" class="hidden">
+                    <label class="block text-sm font-medium mb-2" style="color: white;">Размер обуви (обязательно для обуви)</label>
+                    <div id="shoe-size-error" class="text-red-400 text-sm mb-2 hidden">Укажите размер обуви или отметьте "Размер неизвестен"</div>
+                    <div class="space-y-3">
+                        <div>
+                            <input type="text" name="shoe_size" id="shoe-size-input"
+                                   placeholder="Например: 42, 43.5, 44"
+                                   inputmode="decimal"
+                                   pattern="[0-9]*[.,]?[0-9]*"
+                                   value=""
+                                   autocomplete="off"
+                                   class="w-full bg-[#0C0C0C] border-2 border-[#262626] focus:border-[#D2C4B3] text-white placeholder-gray-500 py-2 px-3 rounded text-sm focus:outline-none focus:ring-0">
+                            <p class="text-xs mt-1" style="color: #666;">Введите российский размер обуви (можно дробный, например 42,5)</p>
+                        </div>
+                        
+                        <div>
+                            <label class="flex items-center space-x-2 p-2 rounded" style="background-color: #262626;">
+                                <input type="checkbox" name="no_shoe_size" id="no-shoe-size-checkbox"
+                                       onchange="toggleNoShoeSize()"
+                                       class="border-gray-300 focus:ring-gray-900">
+                                <span class="text-sm font-medium" style="color: #ccc;">Размер неизвестен</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="no-sizes-info" class="hidden">
+                    <div class="flex items-center gap-2 p-3 rounded" style="background-color: #0C0C0C; border: 1px solid #262626;">
+                        <svg class="w-5 h-5 flex-shrink-0" style="color: #D2C4B3;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <p class="text-xs" style="color: #999;">Для этой категории размер не требуется</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-3 md:gap-4 pt-4">
+                <button type="submit"
+                        id="submit-listing-btn"
+                        class="text-black font-semibold py-3 px-6 transition-colors duration-200 text-sm tracking-wide rounded w-full md:w-auto"
+                        style="background-color: #D2C4B3;"
+                        onmouseover="this.style.backgroundColor='#c1b2a0'"
+                        onmouseout="this.style.backgroundColor='#D2C4B3'">
+                    {% if editing %}Сохранить изменения{% else %}Создать объявление{% endif %}
+                </button>
+                <button type="button"
+                        hx-get="{% url 'users:my_listings' %}"
+                        hx-target="#profile-main-content"
+                        hx-push-url="true"
+                        class="border-2 border-[#262626] hover:border-[#D2C4B3] text-gray-300 hover:text-[#D2C4B3] font-semibold py-3 px-6 transition-colors duration-200 text-sm tracking-wide rounded w-full md:w-auto">
+                    Отмена
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+var selectedFiles = [];
+
+function handleMainImageUpload(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    document.getElementById('main-image-placeholder').classList.add('hidden');
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('main-image-preview-img').src = e.target.result;
+        document.getElementById('main-image-preview').classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+}
+
+function resetMainImage() {
+    const input = document.getElementById('main-image-input');
+    input.value = '';
+    document.getElementById('main-image-preview').classList.add('hidden');
+    document.getElementById('main-image-placeholder').classList.remove('hidden');
+}
+
+function handleCategoryChange(categoryId) {
+    const select = document.getElementById('category-select');
+    const selectedText = select.options[select.selectedIndex]?.textContent?.toLowerCase().trim() || '';
+    const isClothing = selectedText.includes('одежда') || selectedText.includes('odezhda');
+    const isShoes = selectedText.includes('обувь') || selectedText.includes('obuv');
+    
+    const clothingBlock = document.getElementById('clothing-sizes-block');
+    const shoesBlock = document.getElementById('shoes-sizes-block');
+    const noSizesInfo = document.getElementById('no-sizes-info');
+    const subcategorySection = document.getElementById('subcategory-section');
+    
+    clothingBlock.classList.add('hidden');
+    shoesBlock.classList.add('hidden');
+    noSizesInfo.classList.add('hidden');
+    subcategorySection.classList.add('hidden');
+    
+    if (isClothing) {
+        clothingBlock.classList.remove('hidden');
+        subcategorySection.classList.remove('hidden');
+        updateSubcategoryOptions('clothing');
+    } else if (isShoes) {
+        shoesBlock.classList.remove('hidden');
+        subcategorySection.classList.remove('hidden');
+        updateSubcategoryOptions('shoes');
+    } else if (categoryId) {
+        noSizesInfo.classList.remove('hidden');
+    }
+}
+
+function updateSubcategoryOptions(type) {
+    const select = document.getElementById('sub-category-select');
+    select.innerHTML = '<option value="">Выберите подкатегорию</option>';
+    
+    const options = type === 'clothing' ? [
+        {value: 't_shirt', label: 'Футболка / Майка'},
+        {value: 'shirt', label: 'Рубашка'},
+        {value: 'blouse', label: 'Блузка'},
+        {value: 'polo', label: 'Поло'},
+        {value: 'turtleneck', label: 'Водолазка'},
+        {value: 'sweatshirt', label: 'Свитшот'},
+        {value: 'longsleeve', label: 'Лонгслив'},
+        {value: 'top', label: 'Топ'},
+        {value: 'crop_top', label: 'Кроп-топ'},
+        {value: 'bodysuit', label: 'Боди'},
+        {value: 'jacket', label: 'Куртка'},
+        {value: 'blazer', label: 'Пиджак / Блейзер'},
+        {value: 'suit_jacket', label: 'Пиджак костюмный'},
+        {value: 'sports_jacket', label: 'Спортивная куртка'},
+        {value: 'denim_jacket', label: 'Джинсовка'},
+        {value: 'leather_jacket', label: 'Кожаная куртка'},
+        {value: 'bomber', label: 'Бомбер'},
+        {value: 'vest', label: 'Жилет'},
+        {value: 'coat', label: 'Пальто'},
+        {value: 'winter_coat', label: 'Зимнее пальто'},
+        {value: 'trench_coat', label: 'Тренч'},
+        {value: 'down_jacket', label: 'Пуховик'},
+        {value: 'parka', label: 'Парка'},
+        {value: 'raincoat', label: 'Дождевик'},
+        {value: 'dress', label: 'Платье'},
+        {value: 'evening_dress', label: 'Вечернее платье'},
+        {value: 'summer_dress', label: 'Летнее платье'},
+        {value: 'knit_dress', label: 'Вязаное платье'},
+        {value: 'shirt_dress', label: 'Платье-рубашка'},
+        {value: 'jeans', label: 'Джинсы'},
+        {value: 'trousers', label: 'Брюки'},
+        {value: 'chinos', label: 'Чиносы'},
+        {value: 'leggings', label: 'Леггинсы'},
+        {value: 'joggers', label: 'Джоггеры'},
+        {value: 'cargo_pants', label: 'Карго'},
+        {value: 'sweater', label: 'Свитер'},
+        {value: 'hoodie', label: 'Худи'},
+        {value: 'cardigan', label: 'Кардиган'},
+        {value: 'pullover', label: 'Пуловер'},
+        {value: 'skirt', label: 'Юбка'},
+        {value: 'pencil_skirt', label: 'Юбка-карандаш'},
+        {value: 'pleated_skirt', label: 'Юбка плиссе'},
+        {value: 'shorts', label: 'Шорты'},
+        {value: 'bermuda_shorts', label: 'Бермуды'},
+        {value: 'sportswear', label: 'Спортивная одежда'},
+        {value: 'sports_bra', label: 'Спортивный бюстгальтер'},
+        {value: 'swimwear', label: 'Купальник / Плавки'},
+        {value: 'underwear', label: 'Нижнее белье'},
+        {value: 'socks', label: 'Носки'},
+        {value: 'tights', label: 'Колготки'}
+    ] : [
+        {value: 'sneakers', label: 'Кроссовки'},
+        {value: 'boots', label: 'Ботинки'},
+        {value: 'shoes', label: 'Туфли'},
+        {value: 'sandals', label: 'Сандалии / Босоножки'},
+        {value: 'winter_boots', label: 'Зимние сапоги'},
+        {value: 'slippers', label: 'Домашняя обувь'},
+        {value: 'loafers', label: 'Лоферы'},
+        {value: 'oxfords', label: 'Оксфорды'},
+        {value: 'heels', label: 'Туфли на каблуке'},
+        {value: 'ballet_flats', label: 'Балетки'},
+        {value: 'mules', label: 'Мюли'},
+        {value: 'espadrilles', label: 'Эспадрильи'}
+    ];
+    
+    options.forEach(function(opt) {
+        const option = document.createElement('option');
+        option.value = opt.value;
+        option.textContent = opt.label;
+        select.appendChild(option);
+    });
+    
+    {% if editing and product.sub_category %}
+    select.value = '{{ product.sub_category }}';
+    {% endif %}
+}
+
+function toggleNumericSize() {
+    const cb = document.getElementById('numeric-size-checkbox');
+    const container = document.getElementById('numeric-size-container');
+    const numericInput = document.getElementById('numeric-size-input');
+    if (cb.checked) {
+        container.classList.remove('hidden');
+        if (numericInput) numericInput.value = '';
+        numericInput?.focus();
+        document.getElementById('custom-size-checkbox').checked = false;
+        document.getElementById('custom-size-input-container').classList.add('hidden');
+        document.getElementById('no-size-checkbox').checked = false;
+    } else {
+        container.classList.add('hidden');
+        if (numericInput) numericInput.value = '';
+    }
+}
+
+function toggleCustomSizeInput() {
+    const cb = document.getElementById('custom-size-checkbox');
+    const container = document.getElementById('custom-size-input-container');
+    const customInput = document.getElementById('custom-size-input');
+    if (cb.checked) {
+        container.classList.remove('hidden');
+        if (customInput) customInput.value = '';
+        customInput?.focus();
+        document.getElementById('numeric-size-checkbox').checked = false;
+        document.getElementById('numeric-size-container').classList.add('hidden');
+        document.getElementById('no-size-checkbox').checked = false;
+    } else {
+        container.classList.add('hidden');
+        if (customInput) customInput.value = '';
+    }
+}
+
+function toggleNoSize() {
+    const noSizeCb = document.getElementById('no-size-checkbox');
+    const numericCb = document.getElementById('numeric-size-checkbox');
+    const customCb = document.getElementById('custom-size-checkbox');
+    const numericContainer = document.getElementById('numeric-size-container');
+    const customContainer = document.getElementById('custom-size-input-container');
+    const numericInput = document.getElementById('numeric-size-input');
+    const customInput = document.getElementById('custom-size-input');
+
+    if (noSizeCb.checked) {
+        if (numericCb) { numericCb.checked = false; numericCb.disabled = true; }
+        if (customCb) { customCb.checked = false; customCb.disabled = true; }
+        if (numericContainer) numericContainer.classList.add('hidden');
+        if (customContainer) customContainer.classList.add('hidden');
+        if (numericInput) numericInput.value = '';
+        if (customInput) customInput.value = '';
+    } else {
+        if (numericCb) numericCb.disabled = false;
+        if (customCb) customCb.disabled = false;
+    }
+}
+
+function toggleNoShoeSize() {
+    const noSizeCb = document.getElementById('no-shoe-size-checkbox');
+    const shoeInput = document.getElementById('shoe-size-input');
+    
+    if (noSizeCb.checked) {
+        if (shoeInput) {
+            shoeInput.value = '';
+            shoeInput.disabled = true;
+        }
+    } else {
+        if (shoeInput) {
+            shoeInput.disabled = false;
+        }
+    }
+}
+
+function addImages(input) {
+    const newFiles = Array.from(input.files);
+    const countDisplay = document.getElementById('image-count');
+    if (selectedFiles.length + newFiles.length > 5) {
+        alert('Можно загрузить максимум 5 фотографий. У вас уже выбрано ' + selectedFiles.length + '.');
+        input.value = '';
+        return;
+    }
+    newFiles.forEach(file => { selectedFiles.push(file); });
+    input.value = '';
+    updateHiddenInput();
+    countDisplay.textContent = 'Выбрано: ' + selectedFiles.length + ' из 5';
+    updatePreview();
+}
+
+function updateHiddenInput() {
+    const hiddenInput = document.getElementById('additional-images-hidden');
+    const dataTransfer = new DataTransfer();
+    selectedFiles.forEach(file => dataTransfer.items.add(file));
+    hiddenInput.files = dataTransfer.files;
+}
+
+function updatePreview() {
+    const container = document.getElementById('images-preview');
+    container.innerHTML = '';
+    selectedFiles.forEach((file, index) => {
+        const div = document.createElement('div');
+        div.className = 'relative';
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            div.innerHTML =
+                '<img src="' + e.target.result + '" class="w-full h-20 object-cover rounded border border-[#262626]">' +
+                '<button type="button" onclick="removeImage(' + index + ')" ' +
+                'class="absolute -top-2 -right-2 bg-red-600 hover:bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">' +
+                String.fromCharCode(215) + '</button>';
+            container.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function removeImage(index) {
+    selectedFiles.splice(index, 1);
+    updateHiddenInput();
+    updatePreview();
+    const countDisplay = document.getElementById('image-count');
+    countDisplay.textContent = selectedFiles.length > 0 ? ('Выбрано: ' + selectedFiles.length + ' из 5') : '';
+}
+
+function validateSize() {
+    const categorySelect = document.getElementById('category-select');
+    const selectedText = categorySelect.options[categorySelect.selectedIndex]?.textContent?.toLowerCase().trim() || '';
+    const isClothing = selectedText.includes('одежда') || selectedText.includes('odezhda');
+    const isShoes = selectedText.includes('обувь') || selectedText.includes('obuv');
+    
+    if (isClothing) {
+        const numericCheckbox = document.getElementById('numeric-size-checkbox');
+        const customCheckbox = document.getElementById('custom-size-checkbox');
+        const noSizeCheckbox = document.getElementById('no-size-checkbox');
+        const numericInput = document.getElementById('numeric-size-input');
+        const customInput = document.getElementById('custom-size-input');
+        const sizeError = document.getElementById('size-error');
+        
+        const hasNumericSize = numericCheckbox.checked && numericInput.value.trim() !== '';
+        const hasCustomSize = customCheckbox.checked && customInput.value.trim() !== '';
+        const hasNoSize = noSizeCheckbox.checked;
+        
+        if (!hasNumericSize && !hasCustomSize && !hasNoSize) {
+            sizeError.classList.remove('hidden');
+            return false;
+        }
+        sizeError.classList.add('hidden');
+        
+        if (hasNumericSize && numericInput.value.trim() !== '') {
+            const normalized = numericInput.value.replace(',', '.');
+            const num = parseFloat(normalized);
+            if (isNaN(num) || num <= 0) {
+                alert('Неверный формат размера. Введите число (например: 42 или 42,5)');
+                numericInput.focus();
+                return false;
+            }
+            numericInput.name = 'numeric_size';
+            numericInput.value = normalized;
+        }
+        
+        if (hasCustomSize && customInput.value.trim() !== '') {
+            customInput.name = 'custom_size';
+        }
+    }
+    
+    if (isShoes) {
+        const shoeInput = document.getElementById('shoe-size-input');
+        const noShoeSizeCheckbox = document.getElementById('no-shoe-size-checkbox');
+        const shoeError = document.getElementById('shoe-size-error');
+        
+        const hasShoeSize = shoeInput.value.trim() !== '';
+        const hasNoSize = noShoeSizeCheckbox.checked;
+        
+        if (!hasShoeSize && !hasNoSize) {
+            shoeError.classList.remove('hidden');
+            return false;
+        }
+        shoeError.classList.add('hidden');
+        
+        if (hasShoeSize && !shoeInput.disabled) {
+            const normalized = shoeInput.value.replace(',', '.');
+            const num = parseFloat(normalized);
+            if (isNaN(num) || num <= 0) {
+                alert('Неверный формат размера обуви. Введите число (например: 42 или 42,5)');
+                shoeInput.focus();
+                return false;
+            }
+            shoeInput.value = normalized;
+        }
+    }
+    
+    return true;
+}
+
+function resetAllFormFields() {
+    {% if editing %}
+    return;
+    {% endif %}
+    
+    const form = document.getElementById('create-listing-form');
+    if (!form) return;
+
+    form.querySelectorAll('input[type="text"], textarea').forEach(field => {
+        if (field.id !== 'catalog-search-input' && field.type !== 'file') {
+            field.value = '';
+        }
+    });
+
+    form.querySelectorAll('select').forEach(select => {
+        select.selectedIndex = 0;
+    });
+
+    const numericCb = document.getElementById('numeric-size-checkbox');
+    const customCb = document.getElementById('custom-size-checkbox');
+    const noSizeCb = document.getElementById('no-size-checkbox');
+    const noShoeSizeCb = document.getElementById('no-shoe-size-checkbox');
+    
+    if (numericCb) numericCb.checked = false;
+    if (customCb) customCb.checked = false;
+    if (noSizeCb) noSizeCb.checked = false;
+    if (noShoeSizeCb) noShoeSizeCb.checked = false;
+    
+    if (numericCb) numericCb.disabled = false;
+    if (customCb) customCb.disabled = false;
+    
+    const numericContainer = document.getElementById('numeric-size-container');
+    const customContainer = document.getElementById('custom-size-input-container');
+    if (numericContainer) numericContainer.classList.add('hidden');
+    if (customContainer) customContainer.classList.add('hidden');
+    
+    const numericInput = document.getElementById('numeric-size-input');
+    const customInput = document.getElementById('custom-size-input');
+    const shoeInput = document.getElementById('shoe-size-input');
+    
+    if (numericInput) numericInput.value = '';
+    if (customInput) customInput.value = '';
+    if (shoeInput) { shoeInput.value = ''; shoeInput.disabled = false; }
+    
+    selectedFiles = [];
+    const countDisplay = document.getElementById('image-count');
+    if (countDisplay) countDisplay.textContent = '';
+    const previewContainer = document.getElementById('images-preview');
+    if (previewContainer) previewContainer.innerHTML = '';
+    const hiddenInput = document.getElementById('additional-images-hidden');
+    if (hiddenInput) hiddenInput.value = '';
+    
+    const mainImageInput = document.getElementById('main-image-input');
+    if (mainImageInput) mainImageInput.value = '';
+    const mainPreview = document.getElementById('main-image-preview');
+    const mainPlaceholder = document.getElementById('main-image-placeholder');
+    if (mainPreview) mainPreview.classList.add('hidden');
+    if (mainPlaceholder) mainPlaceholder.classList.remove('hidden');
+    
+    const subcategorySection = document.getElementById('subcategory-section');
+    if (subcategorySection) subcategorySection.classList.add('hidden');
+    
+    const sizeError = document.getElementById('size-error');
+    const shoeError = document.getElementById('shoe-size-error');
+    if (sizeError) sizeError.classList.add('hidden');
+    if (shoeError) shoeError.classList.add('hidden');
+}
+
+function initializeEditMode() {
+    const isEditing = {{ editing|yesno:"true,false" }};
+    if (!isEditing) return;
+    
+    const isClothing = {{ is_clothing|yesno:"true,false" }};
+    const isShoes = {{ is_shoes|yesno:"true,false" }};
+    const currentSize = "{{ current_size|default:'' }}";
+    
+    const categorySelect = document.getElementById('category-select');
+    if (categorySelect && categorySelect.value) {
+        handleCategoryChange(categorySelect.value);
+    }
+    
+    if (!currentSize) return;
+    
+    if (isClothing) {
+        const numericMatch = currentSize.match(/^[\d.,]+$/);
+        if (numericMatch) {
+            const numericCheckbox = document.getElementById('numeric-size-checkbox');
+            const numericInput = document.getElementById('numeric-size-input');
+            if (numericCheckbox && numericInput) {
+                numericCheckbox.checked = true;
+                const container = document.getElementById('numeric-size-container');
+                if (container) container.classList.remove('hidden');
+                numericInput.value = currentSize;
+            }
+        } else {
+            const customCheckbox = document.getElementById('custom-size-checkbox');
+            const customInput = document.getElementById('custom-size-input');
+            if (customCheckbox && customInput) {
+                customCheckbox.checked = true;
+                const container = document.getElementById('custom-size-input-container');
+                if (container) container.classList.remove('hidden');
+                customInput.value = currentSize;
+            }
+        }
+    } else if (isShoes) {
+        const shoeInput = document.getElementById('shoe-size-input');
+        if (shoeInput) {
+            shoeInput.value = currentSize;
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('create-listing-form');
+    const submitBtn = document.getElementById('submit-listing-btn');
+
+    {% if not editing %}
+    resetAllFormFields();
+    {% endif %}
+
+    if (form) {
+        form.setAttribute('autocomplete', 'off');
+
+        form.addEventListener('submit', function(e) {
+            if (!validateSize()) {
+                e.preventDefault();
+                return;
+            }
+            if (submitBtn && submitBtn.getAttribute('data-submitting') === 'true') {
+                e.preventDefault();
+                return;
+            }
+            if (submitBtn) {
+                submitBtn.setAttribute('data-submitting', 'true');
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.6';
+                setTimeout(function() {
+                    submitBtn.setAttribute('data-submitting', 'false');
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                }, 5000);
+            }
+        });
+    }
+
+    const select = document.getElementById('category-select');
+    if (select && select.value) {
+        handleCategoryChange(select.value);
+    }
+    
+    initializeEditMode();
+});
+
+window.addEventListener('pageshow', function(event) {
+    {% if not editing %}
+    resetAllFormFields();
+    {% endif %}
+});
+
+document.body.addEventListener('htmx:afterSettle', function(event) {
+    if (event.detail.target && event.detail.target.querySelector('#create-listing-form')) {
+        {% if not editing %}
+        resetAllFormFields();
+        {% endif %}
+        const select = document.getElementById('category-select');
+        if (select && select.value) {
+            handleCategoryChange(select.value);
+        }
+        initializeEditMode();
+    }
+});
+</script>

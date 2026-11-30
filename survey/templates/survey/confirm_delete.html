@@ -1,0 +1,13 @@
+{% extends 'survey/base.html' %}
+{% block title %}Удалить опрос{% endblock %}
+{% block content %}
+<form method="post" class="card">
+    {% csrf_token %}
+    <h1>Удалить опрос?</h1>
+    <p>Все вопросы и ответы по опросу «{{ survey.title }}» будут удалены без возможности восстановления.</p>
+    <div class="actions mt-3">
+        <button type="submit" class="btn-danger">Удалить</button>
+        <a class="btn btn-secondary" href="{% url 'survey:survey_detail' survey.pk %}">Отмена</a>
+    </div>
+</form>
+{% endblock %}

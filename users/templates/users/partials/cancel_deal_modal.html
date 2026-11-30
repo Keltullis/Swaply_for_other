@@ -1,0 +1,51 @@
+<div class="rounded-lg max-w-md w-full" style="background-color: #1A1A1A; border: 1px solid #262626;" onclick="event.stopPropagation()">
+    <div class="p-6">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h2 class="text-xl font-bold" style="color: white;">Отменить сделку</h2>
+                <p class="text-sm mt-1" style="color: #999;">{{ deal.deal_code }}</p>
+            </div>
+            <button onclick="closeCancelDealModal()" class="text-2xl leading-none" style="color: #666;">&times;</button>
+        </div>
+        
+    
+        <div class="mb-6 p-4 rounded-lg border border-dashed" style="background-color: #2a1a1a; border-color: #ef4444;">
+            <div class="flex gap-3">
+                <svg class="w-5 h-5 flex-shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                </svg>
+                <p class="text-xs text-red-400">Отмена сделки необратима. Убедитесь, что вы уведомили вторую сторону.</p>
+            </div>
+        </div>
+        
+      
+        <form hx-post="{% url 'users:cancel_deal' deal.id %}"
+              hx-target="body">
+            {% csrf_token %}
+            
+            <div class="mb-6">
+                <label class="block text-sm mb-2" style="color: #999;">Причина отмены (необязательно):</label>
+                {{ form.cancel_reason }}
+            </div>
+            
+         
+            <div class="flex gap-3">
+                <button type="button" 
+                        onclick="closeCancelDealModal()"
+                        class="flex-1 py-3 px-4 rounded-lg font-semibold text-sm border border-dashed transition-colors"
+                        style="border-color: #262626; color: #999;"
+                        onmouseover="this.style.borderColor='#D2C4B3'; this.style.color='white';"
+                        onmouseout="this.style.borderColor='#262626'; this.style.color='#999';">
+                    Не отменять
+                </button>
+                <button type="submit" 
+                        class="flex-1 py-3 px-4 rounded-lg font-semibold text-sm transition-colors"
+                        style="background-color: #ef4444; color: white;"
+                        onmouseover="this.style.backgroundColor='#dc2626'"
+                        onmouseout="this.style.backgroundColor='#ef4444'">
+                    Отменить сделку
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

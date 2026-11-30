@@ -1,0 +1,475 @@
+{% extends "main/base.html" %}
+{% load static %}
+{% block content %}
+<style>
+    .dotted-input {
+        border: none;
+        border-bottom: 2px dotted #D2C4B3;
+        background: transparent;
+        outline: none;
+        transition: border-color 0.3s ease;
+        color: white;
+    }
+    .dotted-input:focus {
+        border-bottom-color: #D2C4B3;
+    }
+    .dotted-input::placeholder {
+        color: #999;
+        font-weight: 500;
+    }
+    .card {
+        transition: transform 0.2s ease;
+    }
+    .profile-card {
+        background-color: #1A1A1A;
+        border: 1px solid #262626;
+    }
+    .profile-card h2 {
+        color: white;
+    }
+    .profile-card p {
+        color: #ccc;
+    }
+    .alert-success {
+        color: #22c55e;
+    }
+    .alert-error {
+        color: #ef4444;
+    }
+    .alert-info {
+        color: #3b82f6;
+    }
+    .alert-warning {
+        color: #f59e0b;
+    }
+</style>
+
+<div class="min-h-screen p-4 md:p-8" style="background-color: #0C0C0C;">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-2xl md:text-3xl font-bold mb-4 md:mb-8 text-center tracking-wide" style="color: white;">
+            С возвращением, {{ request.user.last_name }} {{ request.user.first_name }}!
+        </h1>
+
+        {% if request.user.is_blocked %}
+        <div class="mb-6 p-4 rounded-lg border border-dashed" style="background-color: #2a1a1a; border-color: #ef4444;">
+            <div class="flex items-center gap-3">
+                <svg class="w-6 h-6 flex-shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                </svg>
+                <div>
+                    <p class="font-semibold text-red-400">Ваш аккаунт заблокирован</p>
+                    {% if request.user.block_reason %}
+                    <p class="text-sm mt-1" style="color: #999;">{{ request.user.block_reason }}</p>
+                    {% endif %}
+                    <p class="text-xs mt-2" style="color: #666;">Для разблокировки обратитесь лично в управление</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6">
+            <div class="col-span-1">
+                <div class="bg-[#121212] rounded-2xl p-3 border border-[#262626] shadow-lg mb-6 md:mb-0">
+                    <ul class="space-y-1">
+                        <li class="nav-item">
+                            <a href="{% url 'users:profile' %}"
+                               hx-get="{% url 'users:profile_content' %}"
+                               hx-target="#profile-main-content"
+                               hx-swap="innerHTML"
+                               hx-push-url="{% url 'users:profile' %}"
+                               data-nav-url="{% url 'users:profile' %}"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200">
+                                <i data-lucide="user" class="w-4 h-4"></i>
+                                Аккаунт
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'users:deal_history' %}"
+                               hx-get="{% url 'users:deal_history' %}"
+                               hx-target="#profile-main-content"
+                               hx-push-url="true"
+                               data-nav-url="{% url 'users:deal_history' %}"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200">
+                                <i data-lucide="list" class="w-4 h-4"></i>
+                                История сделок
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'users:wishlist' %}"
+                               hx-get="{% url 'users:wishlist' %}"
+                               hx-target="#profile-main-content"
+                               hx-push-url="true"
+                               data-nav-url="{% url 'users:wishlist' %}"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200">
+                                <i data-lucide="heart" class="w-4 h-4"></i>
+                                Список желаний
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'users:create_listing' %}"
+                               hx-get="{% url 'users:create_listing' %}"
+                               hx-target="#profile-main-content"
+                               hx-push-url="true"
+                               data-nav-url="{% url 'users:create_listing' %}"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                Создать объявление
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'users:my_listings' %}"
+                               hx-get="{% url 'users:my_listings' %}"
+                               hx-target="#profile-main-content"
+                               hx-push-url="true"
+                               data-nav-url="{% url 'users:my_listings' %}"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200">
+                                <i data-lucide="package" class="w-4 h-4"></i>
+                                Мои объявления
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'users:eco_stats' %}"
+                               hx-get="{% url 'users:eco_stats' %}"
+                               hx-target="#profile-main-content"
+                               hx-push-url="true"
+                               data-nav-url="{% url 'users:eco_stats' %}"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200">
+                                <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                                Ваша статистика
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'users:my_reviews' %}"
+                               hx-get="{% url 'users:my_reviews' %}"
+                               hx-target="#profile-main-content"
+                               hx-push-url="true"
+                               data-nav-url="{% url 'users:my_reviews' %}"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200">
+                                <i data-lucide="message-square" class="w-4 h-4"></i>
+                                Мои отзывы
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'users:leave_review' %}"
+                               hx-get="{% url 'users:leave_review' %}"
+                               hx-target="#profile-main-content"
+                               hx-push-url="true"
+                               data-nav-url="{% url 'users:leave_review' %}"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200">
+                                <i data-lucide="star" class="w-4 h-4"></i>
+                                Оставить отзыв
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'users:my_profile' %}"
+                               hx-get="{% url 'users:my_profile' %}"
+                               hx-target="#profile-main-content"
+                               hx-push-url="true"
+                               data-nav-url="{% url 'users:my_profile' %}"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200">
+                                <i data-lucide="settings" class="w-4 h-4"></i>
+                                Настройки профиля
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#"
+                               onclick="document.getElementById('change-password-modal').classList.remove('hidden'); return false;"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200">
+                                <i data-lucide="lock" class="w-4 h-4"></i>
+                                Изменить пароль
+                            </a>
+                        </li>
+                        <li class="nav-item mt-2 pt-2 border-t border-[#262626]">
+                            <a href="{% url 'users:logout' %}"
+                               onclick="window.location.href=this.href; return false;"
+                               class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all duration-200">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>
+                                Выйти
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-span-1 md:col-span-3" id="profile-main-content">
+                <div id="profile-loading" class="flex items-center justify-center py-20" style="display: none;">
+                    <div class="text-center">
+                        <div class="inline-block w-8 h-8 border-2 border-[#D2C4B3] border-t-transparent rounded-full animate-spin mb-4"></div>
+                        <p class="text-gray-400 text-sm">Загрузка...</p>
+                    </div>
+                </div>
+                <script>
+                    (function() {
+                        var section = sessionStorage.getItem('profileSection') || 
+                                     (window.location.hash ? window.location.hash.substring(1) : null) ||
+                                     new URLSearchParams(window.location.search).get('section');
+                        var validSections = ['create_listing', 'deal_history', 'wishlist', 'my_listings', 'eco_stats', 'my_reviews', 'leave_review', 'my_profile'];
+                        if (section && validSections.includes(section)) {
+                            document.write('<style>#profile-default-content{display:none!important}#profile-loading{display:flex!important}</style>');
+                        }
+                    })();
+                </script>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6" id="profile-default-content">
+                    <div class="profile-card p-4 md:p-6 rounded-lg card">
+                        <h2 class="text-lg md:text-xl font-semibold mb-4 tracking-wide">
+                            Создать объявление
+                        </h2>
+                        <p class="text-sm mb-4" style="color: #999;">
+                            Разместите свой товар и начните продавать прямо сейчас!
+                        </p>
+                        <a href="{% url 'users:create_listing' %}"
+                            hx-get="{% url 'users:create_listing' %}"
+                            hx-target="#profile-main-content"
+                            hx-push-url="true"
+                            class="inline-block text-black font-semibold py-2 px-4 transition-colors duration-200 text-sm tracking-wide rounded cursor-pointer"
+                            style="background-color: #D2C4B3;"
+                            onmouseover="this.style.backgroundColor='#c1b2a0'"
+                            onmouseout="this.style.backgroundColor='#D2C4B3'"
+                        >
+                            Создать объявление
+                        </a>
+                    </div>
+
+                    <div class="profile-card p-4 md:p-6 rounded-lg card" id="account-details-content">
+                        <h2 class="text-lg md:text-xl font-semibold mb-4 tracking-wide">
+                            Детали профиля
+                        </h2>
+                        <div class="space-y-2">
+                            <p class="text-sm">{{ request.user.first_name }} {{ request.user.last_name }}</p>
+                        </div>
+                        <div class="mt-4 flex flex-wrap gap-2 md:gap-4">
+                            <button
+                                hx-get="{% url 'users:edit_account_details' %}"
+                                hx-target="#account-details-content"
+                                hx-swap="innerHTML"
+                                class="text-black font-semibold py-2 px-4 transition-colors duration-200 text-sm tracking-wide rounded"
+                                style="background-color: #D2C4B3;"
+                                onmouseover="this.style.backgroundColor='#c1b2a0'"
+                                onmouseout="this.style.backgroundColor='#D2C4B3'"
+                            >
+                                Изменить
+                            </button>
+                            <button
+                                class="border border-[#262626] hover:border-[#D2C4B3] text-gray-300 hover:text-[#D2C4B3] font-semibold py-2 px-4 transition-colors duration-200 text-sm tracking-wide rounded"
+                            >
+                                Удалить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 md:mt-8">
+                    <h2 class="text-lg md:text-xl font-semibold mb-4 tracking-wide" style="color: white;">
+                        Последние сделки
+                    </h2>
+                    {% include 'users/partials/deal_history_short.html' %}
+                </div>
+
+                <div class="mt-6 md:mt-8">
+                    <h2 class="text-lg md:text-xl font-semibold mb-4 tracking-wide" style="color: white;">
+                        Вам может подойти:
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+                        {% for product in recommended_products %}
+                            <div class="profile-card p-4 rounded-lg card">
+                                <div class="mb-4">
+                                    {% if product.main_image %}
+                                        <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="w-full h-48 object-cover rounded">
+                                    {% else %}
+                                        <img src="{% static 'img/placeholder.jpg' %}" alt="{{ product.name }}" class="w-full h-48 object-cover rounded">
+                                    {% endif %}
+                                </div>
+                                <h3 class="text-sm font-semibold" style="color: white;">{{ product.name }}</h3>
+                                <a
+                                    href="{% url 'main:product_detail' product.slug %}"
+                                    hx-get="{% url 'main:product_detail' product.slug %}"
+                                    hx-target="#main-content"
+                                    hx-push-url="true"
+                                    class="mt-2 inline-block text-black font-semibold py-2 px-4 transition-colors duration-200 text-sm tracking-wide rounded"
+                                    style="background-color: #D2C4B3;"
+                                    onmouseover="this.style.backgroundColor='#c1b2a0'"
+                                    onmouseout="this.style.backgroundColor='#D2C4B3'"
+                                >
+                                    Выбрать
+                                </a>
+                            </div>
+                        {% empty %}
+                            <p class="text-sm" style="color: #999;">На данный момент для вас нет рекомендаций.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="change-password-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+     onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="w-full max-w-md p-6 md:p-8 border border-dashed border-[#333] relative" style="background-color: #0C0C0C;">
+        <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+        <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+        <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+        <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+
+        <button onclick="document.getElementById('change-password-modal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-gray-500 hover:text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        <div class="mb-6 flex justify-center">
+            <div class="w-16 h-16 rounded-full border border-dashed border-[#333] flex items-center justify-center text-[#D2C4B3]">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+        </div>
+
+        <h2 class="text-xl md:text-2xl font-bold text-white mb-2 text-center tracking-tight">СМЕНА ПАРОЛЯ</h2>
+        <p class="text-gray-500 text-center mb-6 md:mb-8 text-sm">Введите текущий и новый пароль</p>
+
+        <div id="password-result"></div>
+
+        <form hx-post="{% url 'users:change_password' %}"
+              hx-target="#password-result"
+              hx-swap="innerHTML"
+              class="space-y-4 md:space-y-6">
+            {% csrf_token %}
+            <div>
+                <input type="password" name="current_password" required
+                       class="dotted-input w-full py-3 text-sm font-medium"
+                       placeholder="ТЕКУЩИЙ ПАРОЛЬ"
+                       style="color: white;">
+            </div>
+            <div>
+                <input type="password" name="new_password" required
+                       class="dotted-input w-full py-3 text-sm font-medium"
+                       placeholder="НОВЫЙ ПАРОЛЬ"
+                       style="color: white;">
+            </div>
+            <div>
+                <input type="password" name="confirm_password" required
+                       class="dotted-input w-full py-3 text-sm font-medium"
+                       placeholder="ПОДТВЕРДИТЕ НОВЫЙ ПАРОЛЬ"
+                       style="color: white;">
+            </div>
+            <button type="submit"
+                    class="w-full text-black font-medium py-3 md:py-4 px-6 hover:bg-white transition-colors duration-300 text-sm uppercase tracking-wider"
+                    style="background-color: #D2C4B3;">
+                Сохранить
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    document.body.addEventListener('htmx:configRequest', function(event) {
+        event.detail.headers['X-CSRFToken'] = getCookie('csrftoken');
+    });
+
+    function updateActiveNavItem(targetUrl) {
+        if (!targetUrl) targetUrl = window.location.pathname;
+        const cleanTarget = targetUrl.split('?')[0].replace(/\/$/, '');
+        const navItems = document.querySelectorAll('.nav-item a[data-nav-url]');
+        
+        navItems.forEach(nav => {
+            const navUrl = nav.getAttribute('data-nav-url');
+            if (!navUrl) return;
+            const cleanNav = navUrl.replace(/\/$/, '');
+            
+            nav.className = 'flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-all duration-200';
+            
+            let isActive = false;
+            
+            if (cleanTarget === cleanNav) {
+                isActive = true;
+            } else if (cleanTarget.startsWith(cleanNav + '/')) {
+                if (cleanNav === '/users/reviews' && cleanTarget === '/users/reviews/leave') {
+                    isActive = false;
+                } else {
+                    isActive = true;
+                }
+            }
+            
+            if (isActive) {
+                nav.className = 'flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#D2C4B3]/10 text-[#D2C4B3] border border-[#D2C4B3]/20 transition-all duration-200';
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        updateActiveNavItem(window.location.pathname);
+
+        const navItems = document.querySelectorAll('.nav-item a[data-nav-url]');
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const navUrl = this.getAttribute('data-nav-url');
+                if (navUrl) {
+                    updateActiveNavItem(navUrl);
+                }
+            });
+        });
+
+        const sectionMap = {
+            'create_listing': "{% url 'users:create_listing' %}",
+            'deal_history': "{% url 'users:deal_history' %}",
+            'wishlist': "{% url 'users:wishlist' %}",
+            'my_listings': "{% url 'users:my_listings' %}",
+            'eco_stats': "{% url 'users:eco_stats' %}",
+            'my_reviews': "{% url 'users:my_reviews' %}",
+            'leave_review': "{% url 'users:leave_review' %}",
+            'my_profile': "{% url 'users:my_profile' %}"
+        };
+        
+        let section = sessionStorage.getItem('profileSection');
+        if (section) {
+            sessionStorage.removeItem('profileSection');
+        }
+        
+        if (!section && window.location.hash) {
+            section = window.location.hash.substring(1);
+        }
+        
+        if (!section) {
+            const urlParams = new URLSearchParams(window.location.search);
+            section = urlParams.get('section');
+        }
+        
+        if (section && sectionMap[section]) {
+            const defaultContent = document.getElementById('profile-default-content');
+            const loadingEl = document.getElementById('profile-loading');
+            if (defaultContent) defaultContent.style.display = 'none';
+            if (loadingEl) loadingEl.classList.remove('hidden');
+            
+            const targetUrl = sectionMap[section];
+            htmx.ajax('GET', targetUrl, {target: '#profile-main-content', swap: 'innerHTML'});
+            updateActiveNavItem(targetUrl);
+        }
+    });
+
+    document.body.addEventListener('htmx:afterSettle', function(event) {
+        if (event.detail.target.id === 'profile-main-content') {
+            const pushUrl = event.detail.pathInfo?.requestPath;
+            if (pushUrl) {
+                updateActiveNavItem(pushUrl);
+            }
+        }
+    });
+</script>
+{% endblock %}

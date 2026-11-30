@@ -1,0 +1,836 @@
+<div class="w-full max-w-4xl mx-auto px-0 sm:px-2 md:px-4 py-0 sm:py-2 md:py-4 flex flex-col" style="height: calc(100vh - 64px); height: calc(100dvh - 64px);">
+
+    <div class="bg-[#1A1A1A] border-b sm:border sm:border-dashed border-[#262626] sm:rounded-t-lg p-2.5 sm:p-3 md:p-4 flex items-center gap-2 sm:gap-3 flex-shrink-0 z-10">
+        <a href="{% url 'chats:chat_list' %}" hx-get="{% url 'chats:chat_list' %}" hx-target="#main-content" hx-push-url="true" class="text-[#D2C4B3] hover:text-white transition-colors flex-shrink-0 p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        </a>
+        <a href="{% url 'users:public_profile' other_user.id %}" class="flex-shrink-0 relative">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden flex items-center justify-center bg-[#262626]">
+                {% if other_profile and other_profile.avatar %}
+                    <img src="{{ other_profile.avatar.url }}" alt="{{ other_user.first_name }}" class="w-full h-full object-cover">
+                {% else %}
+                    <span class="text-[#D2C4B3] font-semibold text-xs sm:text-sm">
+                        {% if other_user.first_name and other_user.last_name %}{{ other_user.first_name.0|upper }}{{ other_user.last_name.0|upper }}{% else %}{{ other_user.email.0|upper }}{% endif %}
+                    </span>
+                {% endif %}
+            </div>
+            {% if is_online %}<span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-[#1A1A1A] rounded-full"></span>{% endif %}
+        </a>
+        <div class="flex flex-col flex-1 min-w-0">
+            <a href="{% url 'users:public_profile' other_user.id %}" class="hover:text-[#D2C4B3] transition-colors">
+                <h2 class="text-sm sm:text-base md:text-lg font-bold text-white hover:text-[#D2C4B3] transition-colors truncate">
+                    {% if other_user.first_name and other_user.last_name %}{{ other_user.first_name }} {{ other_user.last_name }}{% else %}{{ other_user.email }}{% endif %}
+                </h2>
+            </a>
+            <div id="user-status" hx-get="{% url 'chats:check_typing' chat.id %}" hx-trigger="every 2s" hx-swap="outerHTML">
+                {% if is_online %}<span class="text-[10px] sm:text-xs text-green-500 font-medium">В сети</span>
+                {% elif last_seen_display %}<span class="text-[10px] sm:text-xs text-gray-500">{{ last_seen_display }}</span>{% endif %}
+            </div>
+        </div>
+        <button type="button" id="report-toggle-btn" class="p-1.5 rounded-lg text-gray-400 hover:text-orange-400 hover:bg-orange-500/10 transition-colors flex-shrink-0" title="Пожаловаться">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2z"/></svg>
+        </button>
+        <button type="button" id="block-toggle-btn" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-colors flex-shrink-0" title="{% if is_blocked %}Разблокировать{% else %}Заблокировать{% endif %}" data-blocked="{{ is_blocked|yesno:'true,false' }}" data-chat-id="{{ chat.id }}" data-other-name="{% if other_user.first_name and other_user.last_name %}{{ other_user.first_name }} {{ other_user.last_name }}{% else %}{{ other_user.email }}{% endif %}">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+        </button>
+    </div>
+
+    <div id="pinned-banner" class="{% if not pinned_messages %}hidden{% endif %} bg-[#1A1A1A]/90 border-x border-dashed border-[#262626] px-2.5 sm:px-4 py-1.5 flex-shrink-0 backdrop-blur-sm">
+        <div class="flex items-center gap-2 mb-1">
+            <svg class="w-3.5 h-3.5 text-[#D2C4B3] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            <span class="text-[10px] text-[#D2C4B3] font-semibold uppercase tracking-wider flex-1">Закреплённые</span>
+        </div>
+        <div id="pinned-list" class="space-y-0.5 max-h-20 overflow-y-auto" style="scrollbar-width:none;">
+            {% for msg in pinned_messages %}
+            <div class="flex items-center gap-2 py-1 px-1 cursor-pointer hover:bg-white/5 rounded transition-colors group/pin" data-pinned-msg-id="{{ msg.id }}">
+                <div class="min-w-0 flex-1" onclick="scrollToMessage({{ msg.id }})">
+                    <span class="text-[#D2C4B3] text-[10px] font-semibold">{% if msg.sender.first_name %}{{ msg.sender.first_name }}{% else %}{{ msg.sender.email }}{% endif %}</span>
+                    <p class="text-[11px] text-gray-400 truncate">{{ msg.text|truncatechars:80 }}</p>
+                </div>
+                <button type="button" onclick="unpinMessage({{ msg.id }})" class="sm:opacity-0 sm:group-hover/pin:opacity-100 p-1 rounded text-gray-500 hover:text-white hover:bg-white/10 transition-all flex-shrink-0" title="Открепить">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-[#0C0C0C] sm:border-x border-dashed border-[#262626] flex-1 overflow-y-auto overscroll-contain" id="messages-scroll-wrapper">
+        <div class="flex justify-center px-2.5 sm:px-4 pt-3 pb-3">
+            <div class="max-w-md w-full bg-[#1A1A1A] border border-dashed border-[#D2C4B3]/30 rounded-lg px-2.5 sm:px-4 py-2 sm:py-3 text-center">
+                <div class="flex items-center justify-center gap-2 mb-1">
+                    <svg class="w-3.5 h-3.5 text-[#D2C4B3] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="text-[#D2C4B3] text-[10px] sm:text-xs font-semibold uppercase tracking-wide">Внимание</span>
+                </div>
+                <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed">
+                    Если собеседник предлагает обмен, но не отправил заявку с кодом подтверждения — <span class="text-[#D2C4B3] font-medium">не передавайте свою вещь</span>.
+                </p>
+            </div>
+        </div>
+        <div class="px-2 sm:px-4 pt-0" id="messages-container" hx-get="{% url 'chats:get_messages' chat.id %}" hx-trigger="every 3s" hx-swap="innerHTML" hx-on::before-request="if(typeof beforePollMessages==='function')beforePollMessages()" hx-on::after-swap="if(typeof afterPollMessages==='function')afterPollMessages()">
+            {% include 'chats/partials/message_list.html' %}
+        </div>
+    </div>
+
+    <div class="bg-[#1A1A1A] border-t sm:border sm:border-dashed border-[#262626] sm:rounded-b-lg p-2 sm:p-3 flex-shrink-0 relative">
+        <div id="reply-bar" class="hidden mb-2 px-2.5 py-1.5 bg-[#0C0C0C] border border-[#262626] rounded-lg flex items-center gap-2">
+            <div class="border-l-2 border-[#D2C4B3] pl-2 flex-1 min-w-0">
+                <p class="text-[10px] text-[#D2C4B3] font-semibold" id="reply-name"></p>
+                <p class="text-xs text-gray-400 truncate" id="reply-text"></p>
+            </div>
+            <button type="button" id="reply-cancel" class="text-gray-500 hover:text-white transition-colors flex-shrink-0 p-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div id="image-preview-bar" class="hidden mb-2 flex gap-2 overflow-x-auto px-1 py-1" style="scrollbar-width:none;"></div>
+        <div id="emoji-picker" class="hidden absolute bottom-full left-0 right-0 mb-1 mx-1 sm:mx-2 bg-[#1A1A1A] border border-[#262626] rounded-xl shadow-2xl shadow-black/50 z-50 overflow-hidden">
+            <div class="flex items-center justify-between px-2 sm:px-3 py-2 border-b border-[#262626]">
+                <div class="flex gap-1 overflow-x-auto flex-1" id="emoji-tabs" style="scrollbar-width:none;">
+                    <button type="button" class="emoji-tab active px-2 py-1 text-[11px] sm:text-xs rounded-md bg-[#262626] text-[#D2C4B3] whitespace-nowrap transition-colors" data-category="frequent">Частые</button>
+                    <button type="button" class="emoji-tab px-2 py-1 text-[11px] sm:text-xs rounded-md text-gray-500 hover:text-gray-300 whitespace-nowrap transition-colors" data-category="smileys">Лица</button>
+                    <button type="button" class="emoji-tab px-2 py-1 text-[11px] sm:text-xs rounded-md text-gray-500 hover:text-gray-300 whitespace-nowrap transition-colors" data-category="gestures">Жесты</button>
+                    <button type="button" class="emoji-tab px-2 py-1 text-[11px] sm:text-xs rounded-md text-gray-500 hover:text-gray-300 whitespace-nowrap transition-colors" data-category="hearts">Символы</button>
+                    <button type="button" class="emoji-tab px-2 py-1 text-[11px] sm:text-xs rounded-md text-gray-500 hover:text-gray-300 whitespace-nowrap transition-colors" data-category="nature">Природа</button>
+                    <button type="button" class="emoji-tab px-2 py-1 text-[11px] sm:text-xs rounded-md text-gray-500 hover:text-gray-300 whitespace-nowrap transition-colors" data-category="food">Еда</button>
+                    <button type="button" class="emoji-tab px-2 py-1 text-[11px] sm:text-xs rounded-md text-gray-500 hover:text-gray-300 whitespace-nowrap transition-colors" data-category="objects">Предметы</button>
+                </div>
+                <button type="button" id="emoji-close" class="text-gray-500 hover:text-white transition-colors ml-2 flex-shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-2 h-44 sm:h-52 overflow-y-auto" id="emoji-scroll" style="scrollbar-width:thin; scrollbar-color: #333 transparent;">
+                <div class="grid grid-cols-8 sm:grid-cols-10 gap-0.5" id="emoji-grid"></div>
+            </div>
+        </div>
+
+        {% if is_blocked_by_other %}
+        <div class="text-center py-3 text-gray-500 text-sm">Вы не можете отправлять сообщения этому пользователю.</div>
+        {% elif is_blocked %}
+        <div class="text-center py-3 text-gray-500 text-sm">
+            Вы заблокировали этого пользователя. <button type="button" onclick="document.getElementById('block-toggle-btn').click();" class="text-[#D2C4B3] hover:underline">Разблокировать</button> чтобы продолжить общение.
+        </div>
+        {% else %}
+        <form id="chat-form" hx-post="{% url 'chats:send_message' chat.id %}" hx-target="#messages-container" hx-swap="innerHTML" hx-encoding="multipart/form-data" hx-on::after-request="afterSendMessage(event);" class="flex items-start gap-1.5 sm:gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="reply_to" id="reply-to-input" value="">
+            <button type="button" id="attach-btn" class="p-2 rounded-lg text-gray-400 hover:text-[#D2C4B3] hover:bg-[#262626] transition-colors flex-shrink-0 mt-0.5" title="Прикрепить фото">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+            </button>
+            <input type="file" id="image-input" name="images" accept="image/*" multiple class="hidden">
+            <div class="flex-1 relative min-w-0">
+                <textarea id="message-input" name="message" placeholder="Сообщение..." maxlength="999" class="w-full pl-3 pr-12 py-2.5 bg-[#0C0C0C] border border-[#262626] rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-[#D2C4B3]/50 transition-colors resize-none overflow-hidden text-sm leading-relaxed" autocomplete="off" rows="1"></textarea>
+                <span id="char-counter" class="absolute right-3 bottom-2 text-[9px] text-gray-600/50 font-mono pointer-events-none select-none"></span>
+            </div>
+            <button type="button" id="emoji-toggle" class="p-2 rounded-lg text-gray-400 hover:text-[#D2C4B3] hover:bg-[#262626] transition-colors flex-shrink-0 mt-0.5" title="Смайлики">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </button>
+            <button type="submit" id="send-btn" class="p-2.5 bg-[#D2C4B3] text-black rounded-xl hover:bg-[#c1b2a0] transition-colors flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div id="deal-modal" class="fixed inset-0 z-[150] hidden items-center justify-center p-4" style="background: rgba(0,0,0,0.8); backdrop-filter: blur(4px);" onclick="if(event.target===this) closeDealModal()">
+    <div id="deal-modal-content" class="w-full max-w-5xl max-h-[90vh] overflow-y-auto custom-scrollbar rounded-xl"></div>
+</div>
+<div id="cancel-deal-container" class="hidden fixed inset-0 bg-black/80 z-[160] flex items-center justify-center p-4" onclick="if(event.target===this) closeCancelDealModal()"></div>
+<div id="deal-review-container" class="hidden fixed inset-0 bg-black/80 z-[160] flex items-center justify-center p-4" onclick="if(event.target===this) closeDealReviewModal()"></div>
+<div id="ctx-menu" class="fixed hidden z-[100] bg-[#1A1A1A]/95 border border-[#262626] rounded-xl shadow-2xl shadow-black/60 py-1 min-w-[160px] sm:min-w-[180px]" style="backdrop-filter:blur(16px);">
+    <button type="button" data-action="reply" class="ctx-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-gray-300 hover:text-white hover:bg-[#262626] transition-colors text-left">
+        <svg class="w-4 h-4 text-[#D2C4B3] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+        Ответить
+    </button>
+    <button type="button" data-action="copy" class="ctx-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-gray-300 hover:text-white hover:bg-[#262626] transition-colors text-left">
+        <svg class="w-4 h-4 text-[#D2C4B3] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        Копировать
+    </button>
+    <button type="button" data-action="react" class="ctx-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-gray-300 hover:text-white hover:bg-[#262626] transition-colors text-left">
+        <svg class="w-4 h-4 text-[#D2C4B3] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Реакция
+    </button>
+    <button type="button" data-action="pin" class="ctx-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-gray-300 hover:text-white hover:bg-[#262626] transition-colors text-left">
+        <svg class="w-4 h-4 text-[#D2C4B3] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+        <span class="ctx-pin-text">Закрепить</span>
+    </button>
+    <div class="ctx-edit-only hidden">
+        <div class="border-t border-[#262626] my-1"></div>
+        <button type="button" data-action="edit" class="ctx-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-gray-300 hover:text-white hover:bg-[#262626] transition-colors text-left">
+            <svg class="w-4 h-4 text-[#D2C4B3] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Изменить
+        </button>
+        <button type="button" data-action="delete" class="ctx-item w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors text-left">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Удалить
+        </button>
+    </div>
+</div>
+<div id="reaction-picker" class="fixed hidden z-[101] bg-[#1A1A1A]/95 border border-[#262626] rounded-full shadow-2xl shadow-black/60 px-2 py-1.5" style="backdrop-filter:blur(16px);">
+    <div class="flex gap-0.5">
+        <button type="button" class="react-emoji w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full hover:bg-[#262626] hover:scale-125 transition-all text-base sm:text-lg cursor-pointer" data-emoji="👍">👍</button>
+        <button type="button" class="react-emoji w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full hover:bg-[#262626] hover:scale-125 transition-all text-base sm:text-lg cursor-pointer" data-emoji="❤️">❤️</button>
+        <button type="button" class="react-emoji w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full hover:bg-[#262626] hover:scale-125 transition-all text-base sm:text-lg cursor-pointer" data-emoji="😂">😂</button>
+        <button type="button" class="react-emoji w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full hover:bg-[#262626] hover:scale-125 transition-all text-base sm:text-lg cursor-pointer" data-emoji="😮">😮</button>
+        <button type="button" class="react-emoji w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full hover:bg-[#262626] hover:scale-125 transition-all text-base sm:text-lg cursor-pointer" data-emoji="😢">😢</button>
+        <button type="button" class="react-emoji w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full hover:bg-[#262626] hover:scale-125 transition-all text-base sm:text-lg cursor-pointer" data-emoji="🔥">🔥</button>
+    </div>
+</div>
+<div id="lightbox" class="fixed inset-0 z-[200] hidden items-center justify-center" style="background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);" onclick="this.classList.add('hidden');this.style.display='';">
+    <img id="lightbox-img" class="max-w-[95vw] max-h-[90vh] object-contain rounded-lg" src="" alt="">
+</div>
+<div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="bg-[#1A1A1A] border border-[#262626] rounded-xl p-5 max-w-sm w-full mx-4 shadow-2xl">
+        <h3 class="text-base font-bold text-white mb-2">Удалить сообщение?</h3>
+        <p class="text-sm text-gray-400 mb-5">Сообщение будет скрыто из чата.</p>
+        <div class="flex gap-2 justify-end">
+            <button type="button" id="delete-cancel" class="px-4 py-2 rounded-lg border border-[#262626] text-gray-400 hover:text-white hover:border-gray-500 transition-colors text-sm">Отмена</button>
+            <button type="button" id="delete-confirm" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors text-sm font-semibold">Удалить</button>
+        </div>
+    </div>
+</div>
+<div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="bg-[#1A1A1A] border border-[#262626] rounded-xl p-5 max-w-md w-full mx-4 shadow-2xl">
+        <h3 class="text-base font-bold text-white mb-3">Изменить сообщение</h3>
+        <textarea id="edit-text" rows="3" maxlength="999" class="w-full px-3 py-2.5 bg-[#0C0C0C] border border-[#262626] rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-[#D2C4B3] focus:ring-1 focus:ring-[#D2C4B3] transition-colors resize-none text-sm"></textarea>
+        <div class="flex items-center justify-between mt-3">
+            <span id="edit-char-count" class="text-xs text-gray-500 font-mono">0/999</span>
+            <div class="flex gap-2">
+                <button type="button" id="edit-cancel" class="px-4 py-2 rounded-lg border border-[#262626] text-gray-400 hover:text-white hover:border-gray-500 transition-colors text-sm">Отмена</button>
+                <button type="button" id="edit-save" class="px-4 py-2 rounded-lg bg-[#D2C4B3] text-black hover:bg-[#c1b2a0] transition-colors text-sm font-semibold">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="block-modal" class="fixed inset-0 z-50 hidden items-center justify-center" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="bg-[#1A1A1A] border border-[#262626] rounded-xl p-5 max-w-sm w-full mx-4 shadow-2xl">
+        <h3 id="block-modal-title" class="text-lg font-bold text-white mb-3"></h3>
+        <p id="block-modal-text" class="text-sm text-gray-400 mb-5"></p>
+        <div class="flex gap-3 justify-end">
+            <button type="button" id="block-modal-cancel" class="px-4 py-2 rounded-lg border border-[#262626] text-gray-400 hover:text-white hover:border-gray-500 transition-colors text-sm">Отмена</button>
+            <button type="button" id="block-modal-confirm" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors text-sm font-semibold"></button>
+        </div>
+    </div>
+</div>
+<div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
+    <div class="bg-[#1A1A1A] border border-[#262626] rounded-xl p-5 max-w-md w-full mx-4 shadow-2xl">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-white">Пожаловаться</h3>
+        </div>
+        {% if has_complaint %}
+        <div class="py-4 text-center">
+            <p class="text-sm text-gray-300 mb-1">Вы уже отправили жалобу.</p>
+            <p class="text-xs text-gray-500">Модератор рассмотрит её в ближайшее время.</p>
+        </div>
+        <div class="flex justify-end mt-4">
+            <button type="button" id="report-modal-cancel" class="px-4 py-2 rounded-lg border border-[#262626] text-gray-400 hover:text-white text-sm">Закрыть</button>
+        </div>
+        {% else %}
+        <p class="text-sm text-gray-400 mb-4">
+            Опишите причину жалобы на <span class="text-white font-medium">{% if other_user.first_name and other_user.last_name %}{{ other_user.first_name }} {{ other_user.last_name }}{% else %}{{ other_user.email }}{% endif %}</span>.
+        </p>
+        <form id="report-form">
+            {% csrf_token %}
+            <textarea id="report-reason" name="reason" rows="4" placeholder="Опишите причину жалобы..." class="w-full px-3 py-2.5 bg-[#0C0C0C] border border-[#262626] rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400 transition-colors resize-none text-sm" required></textarea>
+            <p id="report-error" class="text-red-400 text-xs mt-2 hidden"></p>
+            <p id="report-success" class="text-green-400 text-xs mt-2 hidden"></p>
+            <div class="flex gap-3 justify-end mt-4">
+                <button type="button" id="report-modal-cancel" class="px-4 py-2 rounded-lg border border-[#262626] text-gray-400 hover:text-white hover:border-gray-500 transition-colors text-sm">Отмена</button>
+                <button type="submit" id="report-modal-submit" class="px-4 py-2 rounded-lg bg-orange-500 text-white hover:bg-orange-600 transition-colors text-sm font-semibold">Отправить</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    var _csrfToken = '{{ csrf_token }}';
+    var _chatId = {{ chat.id }};
+    var _currentUserId = {{ request.user.id }};
+    var _ctxMsgId = null;
+    var _ctxMsgSenderId = null;
+    var _ctxMsgPinned = false;
+    var _longPressTimer = null;
+    var _deleteMsgId = null;
+    var _userIsScrolledUp = false;
+    var _lastMessageCount = 0;
+    var _scrollPosBeforePoll = 0;
+    var _pendingImages = [];
+    var _reactionTargetWrapper = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var wrapper = document.getElementById('messages-scroll-wrapper');
+        if (wrapper) {
+            wrapper.scrollTop = wrapper.scrollHeight;
+            _lastMessageCount = document.querySelectorAll('.msg-wrapper').length;
+        }
+        convertMessageTimes();
+        initTextarea();
+        initEmojiPicker();
+        initBlockModal();
+        initReportModal();
+        initContextMenu();
+        initEditModal();
+        initDeleteModal();
+        initScrollTracking();
+        initImageUpload();
+    });
+
+    function convertMessageTimes() {
+        document.querySelectorAll('.js-local-time').forEach(function(el) {
+            var ts = el.getAttribute('data-timestamp');
+            if (ts) {
+                var d = new Date(parseFloat(ts) * 1000);
+                el.textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+            }
+        });
+    }
+
+    function initScrollTracking() {
+        var w = document.getElementById('messages-scroll-wrapper');
+        if (!w) return;
+        w.addEventListener('scroll', function() {
+            var distFromBottom = w.scrollHeight - w.scrollTop - w.clientHeight;
+            _userIsScrolledUp = distFromBottom > 80;
+        });
+    }
+
+    function beforePollMessages() {
+        var w = document.getElementById('messages-scroll-wrapper');
+        if (w) _scrollPosBeforePoll = w.scrollHeight - w.scrollTop;
+    }
+
+    function afterPollMessages() {
+        convertMessageTimes();
+        var w = document.getElementById('messages-scroll-wrapper');
+        if (!w) return;
+        var newCount = document.querySelectorAll('.msg-wrapper').length;
+        _lastMessageCount = newCount;
+        if (_userIsScrolledUp) {
+            w.scrollTop = w.scrollHeight - _scrollPosBeforePoll;
+        } else {
+            w.scrollTop = w.scrollHeight;
+        }
+        refreshPinnedBanner();
+    }
+
+    function autoResizeTextarea(el) {
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+
+    function updateCharCounter() {
+        var ta = document.getElementById('message-input');
+        var c = document.getElementById('char-counter');
+        if (!ta || !c) return;
+        var len = ta.value.length;
+        if (len > 800) {
+            c.textContent = len + '/999';
+            c.style.color = len > 950 ? '#ef4444' : '#D2C4B3';
+        } else {
+            c.textContent = '';
+        }
+    }
+
+    function initTextarea() {
+        var ta = document.getElementById('message-input');
+        if (!ta) return;
+        ta.addEventListener('input', function() {
+            if (this.value.length > 999) this.value = this.value.substring(0, 999);
+            autoResizeTextarea(this);
+            updateCharCounter();
+            notifyTyping();
+        });
+        ta.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                var form = document.getElementById('chat-form');
+                if (this.value.trim() || _pendingImages.length > 0) htmx.trigger(form, 'submit');
+            }
+        });
+        updateCharCounter();
+    }
+
+    function afterSendMessage(evt) {
+        var ta = document.getElementById('message-input');
+        if (ta) { ta.value = ''; autoResizeTextarea(ta); }
+        updateCharCounter();
+        clearReply();
+        clearImagePreviews();
+        _userIsScrolledUp = false;
+        var w = document.getElementById('messages-scroll-wrapper');
+        if (w) {
+            setTimeout(function() {
+                w.scrollTop = w.scrollHeight;
+                _lastMessageCount = document.querySelectorAll('.msg-wrapper').length;
+            }, 50);
+        }
+        convertMessageTimes();
+    }
+
+    var _typingTimer = null;
+    function notifyTyping() {
+        if (_typingTimer) clearTimeout(_typingTimer);
+        _typingTimer = setTimeout(function() {
+            fetch("{% url 'chats:set_typing' chat.id %}", {
+                method: 'POST', headers: { 'X-CSRFToken': _csrfToken }
+            });
+        }, 300);
+    }
+
+    function initImageUpload() {
+        var attachBtn = document.getElementById('attach-btn');
+        var fileInput = document.getElementById('image-input');
+        if (!attachBtn || !fileInput) return;
+        attachBtn.addEventListener('click', function() {
+            if (_pendingImages.length >= 3) return;
+            fileInput.click();
+        });
+        fileInput.addEventListener('change', function() {
+            var files = Array.from(this.files);
+            var remaining = 3 - _pendingImages.length;
+            files.slice(0, remaining).forEach(function(f) {
+                if (f.type.startsWith('image/') && f.size <= 10 * 1024 * 1024) {
+                    _pendingImages.push(f);
+                }
+            });
+            this.value = '';
+            renderImagePreviews();
+            syncFileInput();
+        });
+    }
+
+    function renderImagePreviews() {
+        var bar = document.getElementById('image-preview-bar');
+        if (!bar) return;
+        bar.innerHTML = '';
+        if (_pendingImages.length === 0) {
+            bar.classList.add('hidden');
+            return;
+        }
+        bar.classList.remove('hidden');
+        _pendingImages.forEach(function(f, i) {
+            var div = document.createElement('div');
+            div.className = 'relative flex-shrink-0';
+            var img = document.createElement('img');
+            img.className = 'w-16 h-16 object-cover rounded-lg border border-[#262626]';
+            img.src = URL.createObjectURL(f);
+            var closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-600 rounded-full flex items-center justify-center text-white text-[10px] leading-none hover:bg-red-700';
+            closeBtn.innerHTML = '&times;';
+            closeBtn.onclick = function() {
+                _pendingImages.splice(i, 1);
+                renderImagePreviews();
+                syncFileInput();
+            };
+            div.appendChild(img);
+            div.appendChild(closeBtn);
+            bar.appendChild(div);
+        });
+        if (_pendingImages.length < 3) {
+            var addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'w-16 h-16 rounded-lg border border-dashed border-[#262626] flex items-center justify-center text-gray-600 hover:text-[#D2C4B3] hover:border-[#D2C4B3] transition-colors flex-shrink-0';
+            addBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>';
+            addBtn.onclick = function() { document.getElementById('image-input').click(); };
+            bar.appendChild(addBtn);
+        }
+    }
+
+    function syncFileInput() {
+        var dt = new DataTransfer();
+        _pendingImages.forEach(function(f) { dt.items.add(f); });
+        document.getElementById('image-input').files = dt.files;
+    }
+
+    function clearImagePreviews() {
+        _pendingImages = [];
+        var bar = document.getElementById('image-preview-bar');
+        if (bar) { bar.innerHTML = ''; bar.classList.add('hidden'); }
+        var fi = document.getElementById('image-input');
+        if (fi) fi.value = '';
+    }
+
+    var EMOJI_CATEGORIES = {
+        frequent: ['👍','❤️','😂','🔥','😊','👏','🙏','😢','😍','🎉','✅','👎','💯','😎','🤔'],
+        smileys: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🥵','🥶','🥴','😵','🤯','😎','🥸','🤓','🧐','😕','😟','🙁','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬'],
+        gestures: ['👋','🤚','🖐','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','💪','🦾'],
+        hearts: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','✨','🌟','💫','⚡','☀️','🌈','⭐','💥','💢','💦','💤','🎵','🎶','✅','❌','❓','❗','💯','🔴','🟢','🔵','🟡','🟣','⚫','⚪'],
+        nature: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦆','🦅','🦉','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🌸','🌹','🌻','🌺','🌷','🌱','🌲','🌳','🍀','🍁','🍂','🍃','🌿','🌾'],
+        food: ['🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🌶','🌽','🥕','🥔','🍞','🥐','🥖','🍕','🍔','🍟','🌭','🍿','🧂','🥚','🍳','🧈','🥞','🧇','🍰','🎂','🧁','🍫','🍬','🍭','🍩','🍪','🍦','🧋','☕','🍵','🍺','🍷','🥤'],
+        objects: ['⚽','🏀','🏈','🎾','🏐','🎱','🏓','🎮','🎲','🧩','🎯','🎪','🎭','🎨','🎬','🎤','🎧','🎼','🎹','🥁','🎷','🎺','🎸','🎻','🎰','🚗','🚕','🏠','🏢','🏥','📱','💻','🖥','⌨️','📷','📹','🔦','💡','📖','📚','📝','✏️','📌','📎','🔑','🔒','💰','💳']
+    };
+
+    function initEmojiPicker() {
+        var toggle = document.getElementById('emoji-toggle');
+        var picker = document.getElementById('emoji-picker');
+        var grid = document.getElementById('emoji-grid');
+        var closeBtn = document.getElementById('emoji-close');
+        var textarea = document.getElementById('message-input');
+        if (!toggle || !picker || !grid || !textarea) return;
+        renderEmojiCategory('frequent');
+        document.querySelectorAll('.emoji-tab').forEach(function(tab) {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.emoji-tab').forEach(function(t) {
+                    t.classList.remove('bg-[#262626]','text-[#D2C4B3]');
+                    t.classList.add('text-gray-500');
+                });
+                this.classList.add('bg-[#262626]','text-[#D2C4B3]');
+                this.classList.remove('text-gray-500');
+                renderEmojiCategory(this.getAttribute('data-category'));
+            });
+        });
+        toggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            picker.classList.toggle('hidden');
+        });
+        if (closeBtn) closeBtn.addEventListener('click', function() { picker.classList.add('hidden'); });
+        document.addEventListener('click', function(e) {
+            if (!picker.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)) picker.classList.add('hidden');
+        });
+    }
+
+    function renderEmojiCategory(category) {
+        var grid = document.getElementById('emoji-grid');
+        var ta = document.getElementById('message-input');
+        if (!grid) return;
+        grid.innerHTML = '';
+        (EMOJI_CATEGORIES[category] || []).forEach(function(emoji) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = emoji;
+            btn.className = 'w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-[#262626] cursor-pointer transition-all hover:scale-110 text-base sm:text-lg';
+            btn.addEventListener('click', function() {
+                if (!ta || ta.value.length >= 999) return;
+                var s = ta.selectionStart, e = ta.selectionEnd;
+                var nv = ta.value.substring(0, s) + emoji + ta.value.substring(e);
+                if (nv.length > 999) return;
+                ta.value = nv;
+                ta.selectionStart = ta.selectionEnd = s + emoji.length;
+                ta.focus();
+                autoResizeTextarea(ta);
+                updateCharCounter();
+            });
+            grid.appendChild(btn);
+        });
+        var sc = document.getElementById('emoji-scroll');
+        if (sc) sc.scrollTop = 0;
+    }
+
+    function initContextMenu() {
+        var menu = document.getElementById('ctx-menu');
+        var rp = document.getElementById('reaction-picker');
+        var container = document.getElementById('messages-container');
+        container.addEventListener('contextmenu', function(e) {
+            var b = e.target.closest('.msg-bubble');
+            if (!b) return;
+            var w = b.closest('.msg-wrapper');
+            if (!w) return;
+            e.preventDefault();
+            showContextMenu(w, e.clientX, e.clientY);
+        });
+        container.addEventListener('touchstart', function(e) {
+            var b = e.target.closest('.msg-bubble');
+            if (!b) return;
+            var w = b.closest('.msg-wrapper');
+            if (!w) return;
+            var t = e.touches[0];
+            var sx = t.clientX, sy = t.clientY;
+            _longPressTimer = setTimeout(function() {
+                showContextMenu(w, sx, sy);
+                w.style.userSelect = 'none';
+            }, 500);
+        }, {passive: true});
+        container.addEventListener('touchend', function() { if (_longPressTimer) { clearTimeout(_longPressTimer); _longPressTimer = null; } });
+        container.addEventListener('touchmove', function() { if (_longPressTimer) { clearTimeout(_longPressTimer); _longPressTimer = null; } });
+        document.addEventListener('click', function(e) {
+            if (!menu.contains(e.target)) hideContextMenu();
+            if (!rp.contains(e.target)) hideReactionPicker();
+        });
+        document.addEventListener('touchstart', function(e) {
+            if (!menu.contains(e.target) && !e.target.closest('.msg-bubble')) hideContextMenu();
+            if (!rp.contains(e.target)) hideReactionPicker();
+        }, {passive: true});
+        menu.querySelectorAll('.ctx-item').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                handleContextAction(this.getAttribute('data-action'));
+            });
+        });
+        rp.querySelectorAll('.react-emoji').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var emoji = this.getAttribute('data-emoji');
+                if (_ctxMsgId) toggleReaction(_ctxMsgId, emoji);
+                hideReactionPicker();
+            });
+        });
+    }
+
+    function showContextMenu(wrapper, x, y) {
+        _ctxMsgId = parseInt(wrapper.getAttribute('data-msg-id'));
+        _ctxMsgSenderId = parseInt(wrapper.getAttribute('data-msg-sender-id'));
+        _ctxMsgPinned = wrapper.getAttribute('data-msg-pinned') === 'true';
+        _reactionTargetWrapper = wrapper;
+        var menu = document.getElementById('ctx-menu');
+        menu.querySelectorAll('.ctx-edit-only').forEach(function(b) {
+            b.classList.toggle('hidden', _ctxMsgSenderId !== _currentUserId);
+        });
+        var pt = menu.querySelector('.ctx-pin-text');
+        if (pt) pt.textContent = _ctxMsgPinned ? 'Открепить' : 'Закрепить';
+        var mW = 180, mH = 250;
+        var posX = Math.max(8, Math.min(x, window.innerWidth - mW - 8));
+        var posY = Math.max(8, Math.min(y, window.innerHeight - mH - 8));
+        menu.style.left = posX + 'px';
+        menu.style.top = posY + 'px';
+        menu.classList.remove('hidden');
+    }
+
+    function hideContextMenu() { document.getElementById('ctx-menu').classList.add('hidden'); }
+
+    function handleContextAction(action) {
+        hideContextMenu();
+        var wrapper = _reactionTargetWrapper || document.querySelector('.msg-wrapper[data-msg-id="' + _ctxMsgId + '"]');
+        if (!wrapper) return;
+        if (action === 'reply') {
+            setReply(_ctxMsgId, wrapper.getAttribute('data-msg-sender-name'), wrapper.getAttribute('data-msg-text'));
+        } else if (action === 'copy') {
+            if (navigator.clipboard) navigator.clipboard.writeText(wrapper.getAttribute('data-msg-text')).catch(function(){});
+        } else if (action === 'pin') {
+            fetch('/chats/' + _chatId + '/message/' + _ctxMsgId + '/pin/', { method: 'POST', headers: { 'X-CSRFToken': _csrfToken } }).then(function(r) { return r.json(); }).then(function(data) {
+                if (data.status === 'ok') {
+                    wrapper.setAttribute('data-msg-pinned', data.is_pinned ? 'true' : 'false');
+                    refreshPinnedBanner();
+                }
+            });
+        } else if (action === 'edit') {
+            openEditModal(_ctxMsgId, wrapper.getAttribute('data-msg-text'));
+        } else if (action === 'delete') {
+            openDeleteModal(_ctxMsgId);
+        } else if (action === 'react') {
+            var w = wrapper;
+            setTimeout(function() { showReactionPicker(w); }, 0);
+        }
+    }
+
+    function showReactionPicker(wrapper) {
+        var picker = document.getElementById('reaction-picker');
+        if (!wrapper) { picker.classList.add('hidden'); return; }
+        var bubble = wrapper.querySelector('.msg-bubble');
+        var targetEl = bubble || wrapper;
+        targetEl.offsetHeight;
+        var rect = targetEl.getBoundingClientRect();
+        if (!rect || rect.width === 0 || rect.height === 0) { picker.classList.add('hidden'); return; }
+        var isMine = parseInt(wrapper.getAttribute('data-msg-sender-id')) === _currentUserId;
+        var pickerW = 280, pickerH = 48;
+        var posX = isMine ? rect.right - pickerW : rect.left;
+        var posY = rect.top - pickerH - 8;
+        if (posY < 8) posY = rect.bottom + 8;
+        posX = Math.max(8, Math.min(posX, window.innerWidth - pickerW - 8));
+        posY = Math.max(8, Math.min(posY, window.innerHeight - pickerH - 8));
+        picker.style.left = posX + 'px';
+        picker.style.top = posY + 'px';
+        picker.classList.remove('hidden');
+    }
+
+    function hideReactionPicker() { document.getElementById('reaction-picker').classList.add('hidden'); }
+
+    function unpinMessage(msgId) {
+        fetch('/chats/' + _chatId + '/message/' + msgId + '/unpin/', { method: 'POST', headers: { 'X-CSRFToken': _csrfToken } }).then(function(r) { return r.json(); }).then(function(data) {
+            if (data.status === 'ok') {
+                var w = document.querySelector('.msg-wrapper[data-msg-id="' + msgId + '"]');
+                if (w) w.setAttribute('data-msg-pinned', 'false');
+                refreshPinnedBanner();
+            }
+        });
+    }
+
+    function refreshPinnedBanner() {
+        fetch('/chats/' + _chatId + '/pinned/').then(function(r) { return r.text(); }).then(function(html) {
+            var banner = document.getElementById('pinned-banner');
+            var list = document.getElementById('pinned-list');
+            if (html === '__EMPTY__') {
+                banner.classList.add('hidden');
+                if (list) list.innerHTML = '';
+            } else {
+                if (list) list.innerHTML = html;
+                banner.classList.remove('hidden');
+            }
+        });
+    }
+
+    function setReply(msgId, name, text) {
+        document.getElementById('reply-bar').classList.remove('hidden');
+        document.getElementById('reply-bar').style.display = 'flex';
+        document.getElementById('reply-name').textContent = name;
+        document.getElementById('reply-text').textContent = text && text.length > 60 ? text.substring(0, 60) + '...' : (text || '');
+        document.getElementById('reply-to-input').value = msgId;
+        var ta = document.getElementById('message-input');
+        if (ta) ta.focus();
+    }
+    function clearReply() {
+        document.getElementById('reply-bar').classList.add('hidden');
+        document.getElementById('reply-bar').style.display = '';
+        document.getElementById('reply-to-input').value = '';
+    }
+    var _rc = document.getElementById('reply-cancel');
+    if (_rc) _rc.addEventListener('click', clearReply);
+
+    function scrollToMessage(msgId) {
+        var el = document.querySelector('.msg-wrapper[data-msg-id="' + msgId + '"]');
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.style.transition = 'background-color 0.3s ease';
+            el.style.backgroundColor = 'rgba(210, 196, 179, 0.12)';
+            el.style.borderRadius = '12px';
+            setTimeout(function() { el.style.backgroundColor = 'transparent'; setTimeout(function() { el.style.transition = ''; el.style.borderRadius = ''; }, 400); }, 2000);
+        }
+    }
+
+    function openLightbox(src) {
+        var lb = document.getElementById('lightbox');
+        var img = document.getElementById('lightbox-img');
+        img.src = src;
+        lb.classList.remove('hidden');
+        lb.style.display = 'flex';
+    }
+
+    function toggleReaction(msgId, emoji) {
+        fetch('/chats/' + _chatId + '/message/' + msgId + '/react/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': _csrfToken, 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'emoji=' + encodeURIComponent(emoji)
+        }).then(function(r) { return r.json(); }).then(function(data) {
+            if (data.status === 'ok') updateReactionsUI(msgId, data.reactions, data.reaction_users);
+        });
+    }
+
+    function updateReactionsUI(msgId, reactions, reactionUsers) {
+        var wrapper = document.querySelector('.msg-wrapper[data-msg-id="' + msgId + '"]');
+        if (!wrapper) return;
+        var isMine = parseInt(wrapper.getAttribute('data-msg-sender-id')) === _currentUserId;
+        var container = wrapper.querySelector('.reactions-container');
+        if (Object.keys(reactions).length === 0) { if (container) container.remove(); return; }
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'flex flex-wrap gap-1 mt-1 ' + (isMine ? 'justify-end' : '') + ' reactions-container';
+            container.setAttribute('data-msg-id', msgId);
+            var bubbleDiv = wrapper.querySelector('.max-w-\\[85\\%\\]') || wrapper.querySelector('[class*="max-w-"]');
+            if (bubbleDiv) bubbleDiv.appendChild(container); else wrapper.appendChild(container);
+        }
+        var html = '';
+        for (var emoji in reactions) {
+            var users = reactionUsers[emoji] || [];
+            var avatarsHtml = '';
+            var displayUsers = users.slice(0, 3);
+            for (var i = 0; i < displayUsers.length; i++) {
+                var u = displayUsers[i];
+                if (u.avatar) avatarsHtml += '<img src="' + u.avatar + '" class="w-3.5 h-3.5 rounded-full object-cover flex-shrink-0" alt="">';
+                else avatarsHtml += '<span class="w-3.5 h-3.5 rounded-full bg-[#262626] text-[7px] text-[#D2C4B3] font-semibold flex items-center justify-center flex-shrink-0">' + u.initials + '</span>';
+            }
+            var extraCount = users.length - 3;
+            var extraHtml = extraCount > 0 ? '<span class="text-[9px] text-gray-400 ml-0.5">+' + extraCount + '</span>' : '';
+            html += '<button class="reaction-btn inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs bg-[#1A1A1A] border border-[#262626] hover:border-[#D2C4B3] transition-colors cursor-pointer" onclick="toggleReaction(' + msgId + ', \'' + emoji.replace(/'/g, "\\'") + '\')">' + avatarsHtml + '<span>' + emoji + '</span><span class="text-gray-400 text-[10px]">' + reactions[emoji] + '</span>' + extraHtml + '</button>';
+        }
+        container.innerHTML = html;
+    }
+
+    var _editMsgId = null;
+    function initEditModal() {
+        var modal = document.getElementById('edit-modal'), ta = document.getElementById('edit-text'), counter = document.getElementById('edit-char-count'), cancelBtn = document.getElementById('edit-cancel'), saveBtn = document.getElementById('edit-save');
+        ta.addEventListener('input', function() {
+            if (this.value.length > 999) this.value = this.value.substring(0, 999);
+            counter.textContent = this.value.length + '/999';
+        });
+        cancelBtn.addEventListener('click', function() { modal.classList.add('hidden'); modal.style.display = ''; _editMsgId = null; });
+        modal.addEventListener('click', function(e) { if (e.target === modal) cancelBtn.click(); });
+        saveBtn.addEventListener('click', function() {
+            var t = ta.value.trim(); if (!t || !_editMsgId) return;
+            fetch('/chats/' + _chatId + '/message/' + _editMsgId + '/edit/', {
+                method: 'POST', headers: { 'X-CSRFToken': _csrfToken, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'text=' + encodeURIComponent(t)
+            }).then(function(r) { return r.json(); }).then(function(data) {
+                if (data.status === 'ok') {
+                    var w = document.querySelector('.msg-wrapper[data-msg-id="' + _editMsgId + '"]');
+                    if (w) { var te = w.querySelector('.msg-text'); if (te) te.textContent = data.text; w.setAttribute('data-msg-text', data.text); }
+                    cancelBtn.click();
+                }
+            });
+        });
+    }
+    function openEditModal(msgId, text) {
+        _editMsgId = msgId;
+        var m = document.getElementById('edit-modal'), ta = document.getElementById('edit-text'), c = document.getElementById('edit-char-count');
+        ta.value = text; c.textContent = text.length + '/999';
+        m.classList.remove('hidden'); m.style.display = 'flex'; ta.focus();
+    }
+
+    function initDeleteModal() {
+        var modal = document.getElementById('delete-modal'), cancelBtn = document.getElementById('delete-cancel'), confirmBtn = document.getElementById('delete-confirm');
+        cancelBtn.addEventListener('click', function() { modal.classList.add('hidden'); modal.style.display = ''; _deleteMsgId = null; });
+        modal.addEventListener('click', function(e) { if (e.target === modal) cancelBtn.click(); });
+        confirmBtn.addEventListener('click', function() {
+            if (!_deleteMsgId) return;
+            fetch('/chats/' + _chatId + '/message/' + _deleteMsgId + '/delete/', { method: 'POST', headers: { 'X-CSRFToken': _csrfToken } }).then(function(r) { return r.json(); }).then(function(data) {
+                if (data.status === 'ok') {
+                    var w = document.querySelector('.msg-wrapper[data-msg-id="' + _deleteMsgId + '"]');
+                    if (w) { w.style.transition = 'opacity 0.3s, transform 0.3s'; w.style.opacity = '0'; w.style.transform = 'scale(0.95)'; setTimeout(function() { w.remove(); }, 300); }
+                    cancelBtn.click();
+                }
+            });
+        });
+    }
+    function openDeleteModal(msgId) { _deleteMsgId = msgId; var m = document.getElementById('delete-modal'); m.classList.remove('hidden'); m.style.display = 'flex'; }
+
+    function initBlockModal() {
+        var btn = document.getElementById('block-toggle-btn'), modal = document.getElementById('block-modal'), title = document.getElementById('block-modal-title'), text = document.getElementById('block-modal-text'), confirmBtn = document.getElementById('block-modal-confirm'), cancelBtn = document.getElementById('block-modal-cancel');
+        if (!btn || !modal) return;
+        btn.addEventListener('click', function() {
+            var isBlocked = btn.getAttribute('data-blocked') === 'true', name = btn.getAttribute('data-other-name'), chatId = btn.getAttribute('data-chat-id');
+            title.textContent = isBlocked ? 'Разблокировать пользователя?' : 'Заблокировать пользователя?';
+            text.textContent = (isBlocked ? 'Разблокировать ' : 'Заблокировать ') + name + '?';
+            confirmBtn.textContent = isBlocked ? 'Разблокировать' : 'Заблокировать';
+            confirmBtn.className = isBlocked ? 'px-4 py-2 rounded-lg bg-[#D2C4B3] text-black hover:bg-[#c1b2a0] transition-colors text-sm font-semibold' : 'px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors text-sm font-semibold';
+            modal.classList.remove('hidden'); modal.style.display = 'flex';
+            confirmBtn.onclick = function() {
+                fetch('/chats/' + chatId + '/toggle-block/', { method: 'POST', headers: { 'X-CSRFToken': _csrfToken } }).then(function(r) { return r.json(); }).then(function() { location.reload(); });
+            };
+        });
+        cancelBtn.addEventListener('click', function() { modal.classList.add('hidden'); modal.style.display = ''; });
+        modal.addEventListener('click', function(e) { if (e.target === modal) { modal.classList.add('hidden'); modal.style.display = ''; } });
+    }
+
+    function initReportModal() {
+        var toggleBtn = document.getElementById('report-toggle-btn'), modal = document.getElementById('report-modal'), cancelBtns = modal ? modal.querySelectorAll('#report-modal-cancel') : [], form = document.getElementById('report-form'), errorEl = document.getElementById('report-error'), successEl = document.getElementById('report-success');
+        if (!toggleBtn || !modal) return;
+        toggleBtn.addEventListener('click', function() { modal.classList.remove('hidden'); modal.style.display = 'flex'; });
+        cancelBtns.forEach(function(b) { b.addEventListener('click', function() { modal.classList.add('hidden'); modal.style.display = ''; }); });
+        modal.addEventListener('click', function(e) { if (e.target === modal) { modal.classList.add('hidden'); modal.style.display = ''; } });
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                var reason = document.getElementById('report-reason').value.trim();
+                if (!reason) { if (errorEl) { errorEl.textContent = 'Укажите причину жалобы.'; errorEl.classList.remove('hidden'); } return; }
+                var sub = document.getElementById('report-modal-submit');
+                if (sub) { sub.disabled = true; sub.textContent = 'Отправка...'; }
+                fetch('/chats/{{ chat.id }}/report/', { method: 'POST', headers: { 'X-CSRFToken': _csrfToken, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'reason=' + encodeURIComponent(reason) })
+                .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, data: d}; }); })
+                .then(function(res) {
+                    if (res.ok) {
+                        if (successEl) { successEl.textContent = 'Жалоба отправлена.'; successEl.classList.remove('hidden'); }
+                        if (errorEl) errorEl.classList.add('hidden');
+                        if (sub) { sub.disabled = true; sub.textContent = 'Отправлено'; }
+                        document.getElementById('report-reason').disabled = true;
+                    } else {
+                        if (errorEl) { errorEl.textContent = res.data.error || 'Ошибка при отправке.'; errorEl.classList.remove('hidden'); }
+                        if (sub) { sub.disabled = false; sub.textContent = 'Отправить'; }
+                    }
+                }).catch(function() {
+                    if (errorEl) { errorEl.textContent = 'Ошибка сети.'; errorEl.classList.remove('hidden'); }
+                    if (sub) { sub.disabled = false; sub.textContent = 'Отправить'; }
+                });
+            });
+        }
+    }
+</script>

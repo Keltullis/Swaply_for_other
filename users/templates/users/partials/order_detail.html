@@ -1,0 +1,188 @@
+<div class="rounded-lg max-w-3xl mx-auto max-h-[90vh] overflow-y-auto" style="background-color: #1A1A1A; border: 1px solid #262626;">
+    <div class="p-8">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h2 class="text-2xl font-bold mb-2" style="color: white;">Заказ #{{ order.order_code }}</h2>
+                <p class="text-sm" style="color: #999;">Создан: {{ order.created_at|date:"d.m.Y в H:i" }}</p>
+            </div>
+            <button onclick="closeOrderModal()" class="text-3xl leading-none" style="color: #666;">
+                &times;
+            </button>
+        </div>
+        
+  
+        <div class="mb-6">
+            <div class="p-4 rounded-lg" style="background-color: #262626;">
+                <p class="text-sm mb-2" style="color: #999;">Статус заказа:</p>
+                <span class="inline-block px-4 py-2 rounded-full text-sm font-semibold
+                    {% if order.status == 'pending' %}bg-yellow-500/20 text-yellow-400 border border-yellow-500/30
+                    {% elif order.status == 'processing' %}bg-blue-500/20 text-blue-400 border border-blue-500/30
+                    {% elif order.status == 'shipped' %}bg-purple-500/20 text-purple-400 border border-purple-500/30
+                    {% elif order.status == 'delivered' %}bg-[#D2C4B3]/20 text-[#D2C4B3] border border-[#D2C4B3]/30
+                    {% elif order.status == 'cancelled' %}bg-red-500/20 text-red-400 border border-red-500/30
+                    {% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+        </div>
+        
+       
+        {% if order.status == 'delivered' and is_buyer and not order.review %}
+        <div class="mb-6">
+            <div class="p-4 rounded-lg border border-dashed" style="background-color: #1a2a28; border-color: #D2C4B3;">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="font-semibold" style="color: #D2C4B3;">Заказ доставлен!</p>
+                        <p class="text-sm mt-1" style="color: #999;">Оставьте отзыв о продавце</p>
+                    </div>
+                    <button 
+                        hx-get="{% url 'users:review_modal' order.id %}"
+                        hx-target="#review-modal-container"
+                        hx-swap="innerHTML"
+                        onclick="document.getElementById('review-modal-container').classList.remove('hidden')"
+                        class="px-4 py-2 rounded-lg font-semibold text-sm transition-colors"
+                        style="background-color: #D2C4B3; color: black;"
+                        onmouseover="this.style.backgroundColor='#c1b2a0'"
+                        onmouseout="this.style.backgroundColor='#D2C4B3'">
+                        Оставить отзыв
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        
+        {% if order.review %}
+        <div class="mb-6">
+            <div class="p-4 rounded-lg" style="background-color: #262626;">
+                <p class="font-semibold mb-2" style="color: white;">Ваш отзыв:</p>
+                <div class="flex items-center gap-1 mb-2">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= order.review.rating %}
+                            <svg class="w-5 h-5 text-[#D2C4B3]" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                        {% else %}
+                            <svg class="w-5 h-5 text-[#262626]" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <p class="text-sm" style="color: #ccc;">{{ order.review.comment }}</p>
+                <p class="text-xs mt-2" style="color: #666;">{{ order.review.created_at|date:"d.m.Y" }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
+       
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold mb-3" style="color: white;">Информация о получателе</h3>
+            <div class="p-4 rounded-lg space-y-2 text-sm" style="background-color: #262626;">
+                <p><span class="font-medium" style="color: #ccc;">ФИО:</span> <span style="color: #999;">{{ order.last_name }} {{ order.first_name }}{% if order.patronymic %} {{ order.patronymic }}{% endif %}</span></p>
+                <p><span class="font-medium" style="color: #ccc;">Телефон:</span> <span style="color: #999;">{{ order.phone }}</span></p>
+                <p><span class="font-medium" style="color: #ccc;">Группа:</span> <span style="color: #999;">{{ order.group_number }}</span></p>
+                <p><span class="font-medium" style="color: #ccc;">Адрес получения:</span> <span style="color: #999;">{{ order.get_delivery_address_display_full }}</span></p>
+            </div>
+        </div>
+        
+       
+        {% if order.items.all.0.product.owner %}
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold mb-3" style="color: white;">Информация об отправителе</h3>
+            <div class="p-4 rounded-lg space-y-2 text-sm" style="background-color: #262626; border: 1px dashed #3d5550;">
+                <p><span class="font-medium" style="color: #ccc;">ФИО:</span> <span style="color: #999;">{{ order.items.all.0.product.owner.last_name }} {{ order.items.all.0.product.owner.first_name }}</span></p>
+                {% if order.items.all.0.product.owner.phone %}
+                <p><span class="font-medium" style="color: #ccc;">Телефон:</span> <span style="color: #999;">{{ order.items.all.0.product.owner.phone }}</span></p>
+                {% endif %}
+                {% if order.items.all.0.product.owner.email %}
+                <p><span class="font-medium" style="color: #ccc;">Email:</span> <span style="color: #999;">{{ order.items.all.0.product.owner.email }}</span></p>
+                {% endif %}
+                {% if order.items.all.0.product.owner.get_average_rating %}
+                <div class="flex items-center gap-2 pt-2 border-t border-dashed border-[#262626]">
+                    <span class="text-sm" style="color: #999;">Рейтинг продавца:</span>
+                    <div class="flex items-center gap-1">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= order.items.all.0.product.owner.get_average_rating %}
+                                <svg class="w-4 h-4 text-[#D2C4B3]" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                            {% else %}
+                                <svg class="w-4 h-4 text-[#262626]" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="text-sm ml-1" style="color: #D2C4B3;">{{ order.items.all.0.product.owner.get_average_rating }}</span>
+                        <span class="text-xs" style="color: #666;">({{ order.items.all.0.product.owner.get_reviews_count }} отзывов)</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+       
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold mb-3" style="color: white;">Товары в заказе</h3>
+            <div class="space-y-4">
+                {% for item in order.items.all %}
+                    <div class="flex gap-4 p-4 rounded-lg" style="background-color: #262626;">
+                        <div class="w-20 h-20 flex-shrink-0 rounded" style="background-color: #0C0C0C;">
+                            {% if item.product.main_image %}
+                                <img src="{{ item.product.main_image.url }}" 
+                                     alt="{{ item.product.name }}" 
+                                     class="w-full h-full object-contain">
+                            {% else %}
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <span class="text-xs" style="color: #666;">No Image</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-sm" style="color: white;">{{ item.product.name }}</h4>
+                            {% if item.product.color %}
+                            <p class="text-xs mt-1" style="color: #999;">Цвет: {{ item.product.color }}</p>
+                            {% endif %}
+                            <p class="text-xs" style="color: #999;">Размер: {{ item.size.size.name }}</p>
+                            <p class="text-xs" style="color: #999;">Количество: {{ item.quantity }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+       
+        <div class="mt-6">
+            <button onclick="closeOrderModal()" class="w-full text-black font-semibold py-3 px-6 rounded-lg transition-colors duration-200 text-sm tracking-wide uppercase"
+                    style="background-color: #D2C4B3;"
+                    onmouseover="this.style.backgroundColor='#c1b2a0'"
+                    onmouseout="this.style.backgroundColor='#D2C4B3'">
+                Закрыть
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<div id="review-modal-container" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
+</div>
+
+<script>
+function closeOrderModal() {
+    document.getElementById('order-modal').classList.add('hidden');
+    document.getElementById('order-modal').innerHTML = '';
+}
+
+function closeReviewModal() {
+    document.getElementById('review-modal-container').classList.add('hidden');
+    document.getElementById('review-modal-container').innerHTML = '';
+}
+
+document.getElementById('review-modal-container').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeReviewModal();
+    }
+});
+</script>

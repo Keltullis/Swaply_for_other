@@ -1,0 +1,111 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+:root { --bg:#f6f6f4; --surface:#fff; --border:#e2e2dd; --text:#1a1a1a; --muted:#6b6b6b; --accent:#2f5d50; --accent-hover:#244a40; --danger:#b23a3a; --danger-hover:#922e2e; --radius:6px; --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+body { font-family: var(--font); font-size:15px; line-height:1.55; color:var(--text); background:var(--bg); -webkit-font-smoothing:antialiased; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.topbar { background:var(--surface); border-bottom:1px solid var(--border); }
+.topbar-inner { display:flex; justify-content:space-between; align-items:center; height:56px; }
+.brand { font-weight:600; font-size:16px; color:var(--text); }
+.topbar-user { display:flex; gap:16px; align-items:center; font-size:14px; color:var(--muted); }
+.container { max-width:900px; margin:0 auto; padding:0 24px; }
+main { padding:32px 0 64px; }
+h1 { font-size:22px; font-weight:600; margin:0 0 20px; }
+h2 { font-size:17px; font-weight:600; margin:0 0 12px; }
+p { margin:0 0 12px; }
+.muted { color:var(--muted); font-size:14px; }
+.error { color:var(--danger); font-size:13px; margin-top:4px; }
+.flash { background:#e6efe9; color:var(--accent); border:1px solid #c8dcd2; padding:10px 14px; border-radius:var(--radius); margin-bottom:16px; font-size:14px; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-bottom:16px; }
+label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
+input[type=text], input[type=email], input[type=password], textarea, select { width:100%; padding:9px 12px; font:inherit; color:var(--text); background:#fff; border:1px solid var(--border); border-radius:var(--radius); outline:none; transition:border-color .15s; }
+input:focus, textarea:focus, select:focus { border-color:var(--accent); }
+textarea { resize:vertical; }
+.field { margin-bottom:16px; }
+.btn, button { display:inline-block; padding:9px 16px; font:inherit; font-size:14px; font-weight:500; border-radius:var(--radius); border:1px solid transparent; cursor:pointer; background:var(--accent); color:#fff; transition:background .15s; }
+.btn:hover, button:hover { background:var(--accent-hover); text-decoration:none; }
+.btn-secondary { background:transparent; color:var(--text); border-color:var(--border); }
+.btn-secondary:hover { background:#f0f0ec; }
+.btn-danger { background:var(--danger); }
+.btn-danger:hover { background:var(--danger-hover); }
+.btn-sm { padding:6px 12px; font-size:13px; }
+.survey-list { list-style:none; padding:0; margin:0; }
+.survey-item { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:8px; gap:16px; }
+.survey-item .meta { font-size:13px; color:var(--muted); margin-top:2px; }
+.survey-item .title { font-weight:500; color:var(--text); }
+.badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:12px; }
+.badge-on { background:#e6efe9; color:var(--accent); }
+.badge-off { background:#eee; color:var(--muted); }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+th { font-weight:500; color:var(--muted); font-size:13px; }
+tr:last-child td { border-bottom:none; }
+.table-wrap { overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+.q-block { padding:16px 0; border-bottom:1px solid var(--border); }
+.q-block:last-child { border-bottom:none; }
+.q-label { font-size:15px; color:var(--text); font-weight:500; margin-bottom:8px; }
+.req { color:var(--danger); }
+.choice { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:14px; cursor:pointer; }
+.choice input { width:auto; margin:0; }
+.question-form { position:relative; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:10px; }
+.question-form .row { display:flex; gap:10px; align-items:flex-start; }
+.question-form .row > .field-text { flex:1; }
+.question-form .row > .field-type { width:190px; }
+.question-form .remove-q { position:absolute; top:6px; right:6px; width:24px; height:24px; padding:0; background:transparent; color:var(--muted); border:1px solid transparent; border-radius:4px; font-size:16px; line-height:1; }
+.question-form .remove-q:hover { background:#f3f3f0; color:var(--danger); }
+.inline-check { display:flex; align-items:center; gap:6px; font-size:14px; color:var(--text); margin-top:8px; }
+.inline-check input { width:auto; margin:0; }
+.public-link { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 16px; margin-bottom:20px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.public-link code { font-size:13px; word-break:break-all; background:var(--bg); padding:3px 6px; border-radius:4px; }
+.mt-3 { margin-top:16px; }
+.empty { padding:32px; text-align:center; color:var(--muted); background:var(--surface); border:1px dashed var(--border); border-radius:var(--radius); }
+/* Доработка формы */
+.card textarea { min-height: 80px; }
+.question-form .q-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 0; }
+.question-form .q-text { flex: 1; margin-bottom: 0; }
+.question-form .q-type { width: 220px; margin-bottom: 0; }
+.question-form .options-field { margin-top: 12px; margin-bottom: 0; }
+.question-form .remove-q { z-index: 10; cursor: pointer; }
+
+/* Увеличиваем отступ сверху для красоты */
+main { padding-top: 48px !important; }
+
+/* Стили для полей вариантов ответа */
+.option-row { 
+    display: flex; 
+    gap: 8px; 
+    margin-bottom: 8px; 
+    align-items: center; 
+}
+.option-row input { 
+    flex: 1; 
+    margin: 0; 
+}
+.option-row .btn-danger { 
+    padding: 9px 14px; 
+    line-height: 1; 
+    font-size: 18px;
+}
+
+/* Блок политики конфиденциальности */
+.privacy-block {
+    background: #f6f6f4;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 24px;
+}
+.privacy-choice {
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+    align-items: flex-start;
+}
+.privacy-choice input {
+    margin-top: 3px;
+}
+.privacy-choice a {
+    color: var(--accent);
+    text-decoration: underline;
+}

@@ -1,0 +1,164 @@
+<div class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" 
+     id="post-modal-overlay"
+     onclick="if(event.target === this) this.remove()">
+    
+    <div class="bg-[#1A1A1A] max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-lg border border-dashed border-[#262626]" onclick="event.stopPropagation()">
+      
+        <div class="relative">
+            <div class="aspect-video overflow-hidden bg-[#0C0C0C] rounded-t-lg">
+                {% if post.cover_image %}
+                <img src="{{ post.cover_image.url }}" 
+                     alt="{{ post.title }}"
+                     class="w-full h-full object-cover">
+                {% elif post.image %}
+                <img src="{{ post.image.url }}" 
+                     alt="{{ post.title }}"
+                     class="w-full h-full object-cover">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center">
+                    <svg class="w-24 h-24 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                {% endif %}
+            </div>
+            
+            <button onclick="document.getElementById('post-modal-overlay').remove()"
+                    class="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-lg bg-[#0C0C0C]/90 text-white hover:bg-[#262626] transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="p-8">
+        
+            <div class="flex items-center gap-2 text-sm text-gray-500 mb-4 font-mono">
+                <span>{{ post.author }}</span>
+                <span class="w-1 h-1 bg-[#D2C4B3] rounded-full"></span>
+                <time datetime="{{ post.created_at|date:'Y-m-d' }}">
+                    {{ post.created_at|date:"d.m.Y" }}
+                </time>
+            </div>
+
+         
+            <h1 class="text-3xl font-bold mb-6 text-white font-serif">{{ post.title }}</h1>
+
+     
+            <div class="prose prose-invert max-w-none text-gray-300 leading-relaxed mb-8">
+                {{ post.content|linebreaks }}
+            </div>
+
+      
+            {% if post.images.all or post.videos.all %}
+            <div class="border-t border-dashed border-[#262626] pt-8 mt-8">
+                <h3 class="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-[#D2C4B3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    Галерея
+                </h3>
+                
+           
+                {% for video in post.videos.all %}
+                <div class="mb-6">
+                    {% if video.video_type == 'file' and video.video_file %}
+                    <div class="rounded-lg overflow-hidden bg-black">
+                        <video controls 
+                               class="w-full max-h-[500px]"
+                               {% if video.thumbnail %}poster="{{ video.thumbnail.url }}"{% endif %}>
+                            <source src="{{ video.video_file.url }}" type="video/mp4">
+                            Ваш браузер не поддерживает видео.
+                        </video>
+                    </div>
+                    {% elif video.video_type == 'youtube' or video.video_type == 'vimeo' %}
+                    <div class="relative rounded-lg overflow-hidden bg-black" style="padding-bottom: 56.25%;">
+                        <iframe 
+                            src="{{ video.get_embed_url }}" 
+                            class="absolute inset-0 w-full h-full"
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    {% endif %}
+                    {% if video.caption %}
+                    <p class="text-gray-500 text-sm mt-2 text-center italic">{{ video.caption }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+            
+                {% if post.images.all %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {% for image in post.images.all %}
+                    <div class="group cursor-pointer" onclick="openImageViewer('{{ image.image.url }}', '{{ image.caption|escapejs }}')">
+                        <div class="aspect-video rounded-lg overflow-hidden bg-[#0C0C0C]">
+                            <img src="{{ image.image.url }}" 
+                                 alt="{{ image.caption|default:post.title }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        </div>
+                        {% if image.caption %}
+                        <p class="text-gray-500 text-sm mt-2 text-center italic">{{ image.caption }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+      
+            <div class="mt-8 pt-6 border-t border-dashed border-[#262626]">
+                <button onclick="document.getElementById('post-modal-overlay').remove()"
+                        class="w-full bg-[#D2C4B3] text-black py-4 px-6 rounded-lg font-semibold text-sm uppercase hover:bg-[#c1b2a0] transition-colors">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div id="image-viewer" class="hidden fixed inset-0 bg-black/95 z-[60] flex items-center justify-center" onclick="closeImageViewer()">
+    <button onclick="closeImageViewer()" class="absolute top-4 right-4 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+    </button>
+    <img id="viewer-image" src="" alt="" class="max-w-[90vw] max-h-[90vh] object-contain" onclick="event.stopPropagation()">
+    <p id="viewer-caption" class="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white text-center max-w-xl px-4"></p>
+</div>
+
+<script>
+function openImageViewer(src, caption) {
+    const viewer = document.getElementById('image-viewer');
+    const img = document.getElementById('viewer-image');
+    const captionEl = document.getElementById('viewer-caption');
+    
+    img.src = src;
+    captionEl.textContent = caption || '';
+    captionEl.style.display = caption ? 'block' : 'none';
+    viewer.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeImageViewer() {
+    const viewer = document.getElementById('image-viewer');
+    viewer.classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const viewer = document.getElementById('image-viewer');
+        if (!viewer.classList.contains('hidden')) {
+            closeImageViewer();
+        } else {
+            const modal = document.getElementById('post-modal-overlay');
+            if (modal) modal.remove();
+        }
+    }
+});
+</script>

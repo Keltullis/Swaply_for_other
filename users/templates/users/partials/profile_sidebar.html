@@ -1,0 +1,38 @@
+<div class="w-full md:w-1/4 flex-shrink-0">
+    <div class="bg-[#121212] border border-[#262626] rounded-xl overflow-hidden sticky top-24">
+        <div class="p-2 space-y-1">
+            <a href="{% url 'users:profile' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm bg-[#1A1A1A] text-white">
+                <i data-lucide="user" class="w-4 h-4"></i> Аккаунт
+            </a>
+            <a href="{% url 'users:order_history' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm text-gray-400 hover:text-white hover:bg-[#1A1A1A]">
+                <i data-lucide="list" class="w-4 h-4"></i> История сделок
+            </a>
+            <a href="{% url 'users:wishlist' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm text-gray-400 hover:text-white hover:bg-[#1A1A1A]">
+                <i data-lucide="heart" class="w-4 h-4"></i> Список желаний
+            </a>
+            <a href="{% url 'users:create_listing' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm text-gray-400 hover:text-white hover:bg-[#1A1A1A]">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Создать объявление
+            </a>
+            <a href="{% url 'users:my_listings' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm text-gray-400 hover:text-white hover:bg-[#1A1A1A]">
+                <i data-lucide="package" class="w-4 h-4"></i> Мои объявления
+            </a>
+            <a href="{% url 'users:eco_stats' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm text-gray-400 hover:text-white hover:bg-[#1A1A1A]">
+                <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Ваша статистика
+            </a>
+            <a href="{% url 'users:my_reviews' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm text-gray-400 hover:text-white hover:bg-[#1A1A1A]">
+                <i data-lucide="message-square" class="w-4 h-4"></i> Мои отзывы
+            </a>
+            <a href="{% url 'users:leave_review' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm text-gray-400 hover:text-white hover:bg-[#1A1A1A]">
+                <i data-lucide="star" class="w-4 h-4"></i> Оставить отзыв
+            </a>
+            <a href="{% url 'users:my_profile' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm text-gray-400 hover:text-white hover:bg-[#1A1A1A]">
+                <i data-lucide="settings" class="w-4 h-4"></i> Настройки профиля
+            </a>
+            <div class="pt-2 mt-2 border-t border-[#262626]">
+                <a href="{% url 'users:logout' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm text-red-400 hover:text-red-300 hover:bg-[#1A1A1A]">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Выйти
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

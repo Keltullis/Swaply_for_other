@@ -1,0 +1,227 @@
+<div id="support-chat-content" class="flex flex-col h-full">
+
+    <div class="flex items-center justify-between px-4 py-3 border-b border-[#262626] bg-[#0C0C0C]">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-[#D2C4B3] flex items-center justify-center">
+                <i data-lucide="headphones" class="w-4 h-4 text-black"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-white">Техподдержка</p>
+                <p id="support-status-text" class="text-xs text-gray-400">
+                    {% if session.status == 'bot' %}
+                        Бот-помощник
+                    {% elif session.status == 'waiting' %}
+                        Ожидание менеджера...
+                    {% elif session.status == 'active' and session.manager %}
+                        {{ session.manager.display_name }}
+                    {% elif session.status == 'closed' %}
+                        Разговор завершён
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <button onclick="closeSupportWidget()" class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-[#1A1A1A] transition-colors">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+    </div>
+    
+  
+    <div id="support-messages" 
+         class="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar"
+         hx-get="{% url 'support:messages' %}"
+         hx-trigger="every 3s"
+         hx-swap="innerHTML"
+         data-user-scrolling="false">
+        {% include 'support/partials/messages.html' %}
+    </div>
+    
+   
+    {% if session.status != 'closed' %}
+    <div class="px-4 py-3 border-t border-[#262626] bg-[#0C0C0C]">
+        <form id="support-message-form" 
+              hx-post="{% url 'support:send' %}"
+              hx-target="#support-messages"
+              hx-swap="innerHTML"
+              hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+              class="flex gap-2">
+            <input type="text" 
+                   name="text" 
+                   id="support-input"
+                   placeholder="Напишите сообщение..."
+                   autocomplete="off"
+                   class="flex-1 px-4 py-2 bg-[#1A1A1A] border border-[#262626] rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-[#D2C4B3] transition-colors">
+            <button type="submit" 
+                    class="px-4 py-2 bg-[#D2C4B3] text-black rounded-lg hover:bg-[#c1b2a0] transition-colors">
+                <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+        </form>
+        
+      
+        <div class="flex items-center justify-between mt-3">
+            {% if session.status == 'bot' %}
+            <button id="request-manager-btn"
+                    hx-post="{% url 'support:request_manager' %}"
+                    hx-target="#support-chat-content"
+                    hx-swap="outerHTML"
+                    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                    class="text-xs text-[#D2C4B3] hover:underline">
+                <i data-lucide="user" class="w-3 h-3 inline mr-1"></i>
+                Связаться с менеджером
+            </button>
+            {% elif session.status == 'waiting' %}
+            <span class="text-xs text-gray-500">
+                <i data-lucide="loader-2" class="w-3 h-3 inline mr-1 animate-spin"></i>
+                Ожидание менеджера...
+            </span>
+            {% elif session.status == 'active' %}
+            <span class="text-xs text-green-400">
+                <i data-lucide="check-circle" class="w-3 h-3 inline mr-1"></i>
+                Менеджер подключён
+            </span>
+            {% endif %}
+            
+            {% if session.status in 'bot,waiting,active' %}
+            <button onclick="showCloseConfirm()"
+                    class="text-xs text-gray-500 hover:text-gray-300">
+                Завершить разговор
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    
+  
+    <div id="close-confirm-modal" class="hidden absolute inset-0 bg-black/60 flex items-center justify-center z-50">
+        <div class="bg-[#1A1A1A] border border-[#262626] rounded-xl p-5 mx-4 max-w-sm w-full shadow-xl">
+            <p class="text-white text-sm mb-4 text-center">Вы уверены, что хотите завершить разговор?</p>
+            <div class="flex gap-3">
+                <button onclick="hideCloseConfirm()" 
+                        class="flex-1 px-4 py-2 bg-[#262626] text-gray-300 rounded-lg hover:bg-[#333] transition-colors text-sm">
+                    Отмена
+                </button>
+                <button hx-post="{% url 'support:close' %}"
+                        hx-target="#support-chat-content"
+                        hx-swap="outerHTML"
+                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                        onclick="hideCloseConfirm()"
+                        class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm">
+                    Завершить
+                </button>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    
+    <div class="px-4 py-3 border-t border-[#262626] bg-[#0C0C0C] text-center">
+        <button hx-get="{% url 'support:new_session' %}"
+                hx-target="#support-chat-content"
+                hx-swap="outerHTML"
+                class="px-6 py-2 bg-[#D2C4B3] text-black rounded-lg hover:bg-[#c1b2a0] transition-colors text-sm">
+            Начать новый разговор
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+
+if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+}
+
+
+function showCloseConfirm() {
+    var modal = document.getElementById('close-confirm-modal');
+    if (modal) modal.classList.remove('hidden');
+}
+
+function hideCloseConfirm() {
+    var modal = document.getElementById('close-confirm-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+
+(function() {
+    var messagesEl = document.getElementById('support-messages');
+    if (!messagesEl) return;
+    
+    var userScrolling = false;
+    var scrollTimeout = null;
+    
+   
+    function isAtBottom() {
+        return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 50;
+    }
+    
+  
+    messagesEl.addEventListener('scroll', function() {
+        if (!isAtBottom()) {
+            userScrolling = true;
+            messagesEl.setAttribute('data-user-scrolling', 'true');
+            
+          
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(function() {
+                userScrolling = false;
+                messagesEl.setAttribute('data-user-scrolling', 'false');
+            }, 10000);
+        } else {
+            userScrolling = false;
+            messagesEl.setAttribute('data-user-scrolling', 'false');
+        }
+    });
+})();
+
+
+document.body.addEventListener('htmx:afterSwap', function(evt) {
+    if (evt.detail.target.id === 'support-messages') {
+        var messagesEl = evt.detail.target;
+        var userScrolling = messagesEl.getAttribute('data-user-scrolling') === 'true';
+        
+       
+        if (!userScrolling) {
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+        
+    
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+        convertTimesToLocal();
+    }
+    
+    if (evt.detail.target.id === 'support-chat-content') {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+   
+        var messagesEl = document.getElementById('support-messages');
+        if (messagesEl) {
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+        convertTimesToLocal();
+    }
+});
+
+
+document.body.addEventListener('htmx:afterRequest', function(evt) {
+    if (evt.detail.elt.id === 'support-message-form') {
+        document.getElementById('support-input').value = '';
+    }
+});
+
+
+function convertTimesToLocal() {
+    document.querySelectorAll('[data-utc-time]').forEach(function(el) {
+        var utcTime = el.getAttribute('data-utc-time');
+        if (utcTime) {
+            var date = new Date(utcTime);
+            var hours = String(date.getHours()).padStart(2, '0');
+            var minutes = String(date.getMinutes()).padStart(2, '0');
+            el.textContent = hours + ':' + minutes;
+        }
+    });
+}
+
+
+convertTimesToLocal();
+</script>

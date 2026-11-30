@@ -1,0 +1,107 @@
+<style>
+    #contact-form input[type="text"],
+    #contact-form input[type="email"],
+    #contact-form input[type="tel"],
+    #contact-form input[type="url"],
+    #contact-form input[type="number"],
+    #contact-form select,
+    #contact-form textarea {
+        background-color: #0C0C0C !important;
+        color: #fff !important;
+        border: 1px solid #262626 !important;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        width: 100%;
+        font-size: 0.875rem;
+        transition: border-color 0.2s;
+    }
+    #contact-form input:focus,
+    #contact-form select:focus,
+    #contact-form textarea:focus {
+        outline: none;
+        border-color: #D2C4B3 !important;
+    }
+    #contact-form input::placeholder,
+    #contact-form textarea::placeholder {
+        color: #555 !important;
+    }
+</style>
+
+<form method="post" 
+      hx-post="{% url 'main:contact_us' %}"
+      hx-target="#form-container"
+      hx-swap="innerHTML"
+      id="contact-form">
+    {% csrf_token %}
+    
+    <div id="form-container">
+        <div class="space-y-6">
+           
+            <div>
+                <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold mb-2 text-white">
+                    {{ form.phone.label }}
+                </label>
+                {{ form.phone }}
+                {% if form.phone.errors %}
+                <p class="text-red-400 text-sm mt-1">{{ form.phone.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            
+            <div>
+                <label for="{{ form.email.id_for_label }}" class="block text-sm font-semibold mb-2 text-white">
+                    {{ form.email.label }}
+                </label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                <p class="text-red-400 text-sm mt-1">{{ form.email.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+           
+            <div>
+                <label for="{{ form.message.id_for_label }}" class="block text-sm font-semibold mb-2 text-white">
+                    {{ form.message.label }}
+                </label>
+                {{ form.message }}
+                {% if form.message.errors %}
+                <p class="text-red-400 text-sm mt-1">{{ form.message.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+        
+            <button type="submit" 
+                    id="contact-submit-btn"
+                    hx-indicator="#submit-indicator"
+                    class="w-full bg-[#D2C4B3] text-black py-3 px-6 hover:bg-[#c1b2a0] transition-colors text-sm font-semibold relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed rounded-lg">
+                <span class="submit-text">Отправить сообщение</span>
+                <span id="submit-indicator" class="htmx-indicator absolute inset-0 flex items-center justify-center bg-[#D2C4B3] rounded-lg">
+                    <svg class="animate-spin h-5 w-5 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </span>
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+document.addEventListener('htmx:beforeRequest', function(event) {
+    if (event.detail.elt.id === 'contact-form') {
+        const submitBtn = document.getElementById('contact-submit-btn');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+        }
+    }
+});
+
+document.addEventListener('htmx:afterRequest', function(event) {
+    if (event.detail.elt.id === 'contact-form') {
+        const submitBtn = document.getElementById('contact-submit-btn');
+        if (submitBtn && !event.detail.successful) {
+            submitBtn.disabled = false;
+        }
+    }
+});
+</script>

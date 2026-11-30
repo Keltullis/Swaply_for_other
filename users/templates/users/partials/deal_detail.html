@@ -1,0 +1,239 @@
+<div class="rounded-lg max-w-5xl w-full mx-auto max-h-[90vh] overflow-y-auto" style="background-color: #1A1A1A; border: 1px solid #262626;">
+    <div class="p-8">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h2 class="text-2xl font-bold mb-2" style="color: white;">Сделка {{ deal.deal_code }}</h2>
+                <p class="text-sm" style="color: #999;">Создана: {{ deal.created_at|date:"d.m.Y в H:i" }}</p>
+            </div>
+            <button onclick="closeDealModal()" class="text-3xl leading-none" style="color: #666;">
+                &times;
+            </button>
+        </div>
+        <div class="mb-6">
+            <div class="p-4 rounded-lg" style="background-color: #262626;">
+                <p class="text-sm mb-2" style="color: #999;">Статус сделки:</p>
+                <span class="inline-block px-4 py-2 rounded-full text-sm font-semibold
+                    {% if deal.status == 'active' %}bg-blue-500/20 text-blue-400 border border-blue-500/30
+                    {% elif deal.status == 'completed' %}bg-[#D2C4B3]/20 text-[#D2C4B3] border border-[#D2C4B3]/30
+                    {% elif deal.status == 'cancelled' %}bg-red-500/20 text-red-400 border border-red-500/30
+                    {% endif %}">
+                    {{ deal.get_status_display }}
+                </span>
+            </div>
+        </div>
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold mb-3" style="color: white;">Место и время встречи</h3>
+            <div class="p-4 rounded-lg space-y-3" style="background-color: #262626;">
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #D2C4B3;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <div>
+                        <p class="text-sm font-medium" style="color: #ccc;">Место</p>
+                        <p class="text-sm" style="color: white;">{{ deal.meeting_place }}</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #D2C4B3;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <div>
+                        <p class="text-sm font-medium" style="color: #ccc;">Дата и время</p>
+                        <p class="text-sm" style="color: white;">{{ deal.meeting_date|date:"d.m.Y в H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold mb-3" style="color: white;">Вещь</h3>
+            <div class="flex gap-4 p-4 rounded-lg" style="background-color: #262626;">
+                <div class="w-20 h-20 flex-shrink-0 rounded" style="background-color: #0C0C0C;">
+                    {% if deal.product.main_image %}
+                        <img src="{{ deal.product.main_image.url }}" alt="{{ deal.product.name }}" class="w-full h-full object-contain rounded">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center">
+                            <span class="text-xs" style="color: #666;">Нет фото</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="flex-1">
+                    <h4 class="font-semibold text-sm" style="color: white;">{{ deal.product.name }}</h4>
+                    {% if deal.product.color %}
+                    <p class="text-xs mt-1" style="color: #999;">Цвет: {{ deal.product.color }}</p>
+                    {% endif %}
+                    <p class="text-xs mt-1" style="color: #D2C4B3;">Безвозмездная передача</p>
+                </div>
+            </div>
+        </div>
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold mb-3" style="color: white;">Участники</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: #262626;">
+                    <p class="text-xs mb-2" style="color: #999;">Владелец (отдает)</p>
+                    <p class="text-sm font-semibold" style="color: white;">{{ deal.owner.first_name }} {{ deal.owner.last_name }}</p>
+                    {% if deal.owner.phone %}
+                    <p class="text-xs mt-1" style="color: #999;">{{ deal.owner.phone }}</p>
+                    {% endif %}
+                    <p class="text-xs mt-1" style="color: #666;">{{ deal.owner.email }}</p>
+                    {% if deal.owner.get_average_rating %}
+                    <div class="flex items-center gap-1 mt-2 pt-2 border-t border-dashed" style="border-color: #333;">
+                        <div class="flex items-center gap-0.5">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= deal.owner.get_average_rating %}
+                                    <svg class="w-3.5 h-3.5 text-[#D2C4B3]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                {% else %}
+                                    <svg class="w-3.5 h-3.5 text-[#262626]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="text-xs ml-1" style="color: #D2C4B3;">{{ deal.owner.get_average_rating }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: #262626;">
+                    <p class="text-xs mb-2" style="color: #999;">Получатель</p>
+                    <p class="text-sm font-semibold" style="color: white;">{{ deal.initiator.first_name }} {{ deal.initiator.last_name }}</p>
+                    {% if deal.initiator.phone %}
+                    <p class="text-xs mt-1" style="color: #999;">{{ deal.initiator.phone }}</p>
+                    {% endif %}
+                    <p class="text-xs mt-1" style="color: #666;">{{ deal.initiator.email }}</p>
+                </div>
+            </div>
+        </div>
+        {% if deal.initiator_note or deal.owner_note %}
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold mb-3" style="color: white;">Сообщения</h3>
+            <div class="space-y-3">
+                {% if deal.initiator_note %}
+                <div class="p-3 rounded-lg" style="background-color: #262626;">
+                    <p class="text-xs mb-1" style="color: #999;">{{ deal.initiator.first_name }}:</p>
+                    <p class="text-sm" style="color: #ccc;">{{ deal.initiator_note }}</p>
+                </div>
+                {% endif %}
+                {% if deal.owner_note %}
+                <div class="p-3 rounded-lg" style="background-color: #262626;">
+                    <p class="text-xs mb-1" style="color: #999;">{{ deal.owner.first_name }}:</p>
+                    <p class="text-sm" style="color: #ccc;">{{ deal.owner_note }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        {% if deal.status == 'active' %}
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold mb-3" style="color: white;">Действия</h3>
+            <div class="p-4 rounded-lg" style="background-color: #0C0C0C; border: 1px dashed #262626;">
+                {% if is_owner %}
+                <p class="text-xs mb-4" style="color: #999;">
+                    Вы владелец вещи. После личной встречи и передачи вещи нажмите "Выполнено".
+                    Вы также можете перейти в чат для обсуждения деталей.
+                </p>
+                <div class="flex gap-3 mb-3">
+                    <form hx-post="{% url 'users:confirm_deal' deal.id %}" hx-target="#deal-modal-content" hx-swap="innerHTML" class="flex-1">
+                        {% csrf_token %}
+                        <button type="submit" class="w-full py-3 px-4 rounded-lg font-semibold text-sm transition-colors" style="background-color: #D2C4B3; color: black;" onmouseover="this.style.backgroundColor='#c1b2a0'" onmouseout="this.style.backgroundColor='#D2C4B3'">
+                            Выполнено
+                        </button>
+                    </form>
+                    <a href="{% url 'chats:start_chat_from_deal' deal.id %}" class="py-3 px-4 rounded-lg font-semibold text-sm text-center transition-colors border border-dashed" style="border-color: #D2C4B3; color: #D2C4B3;" onmouseover="this.style.backgroundColor='rgba(210,196,179,0.1)'" onmouseout="this.style.backgroundColor='transparent'">
+                        В чат
+                    </a>
+                </div>
+                <button hx-get="{% url 'users:cancel_deal' deal.id %}" hx-target="#cancel-deal-container" hx-swap="innerHTML" onclick="document.getElementById('cancel-deal-container').classList.remove('hidden')" class="w-full py-3 px-4 rounded-lg font-semibold text-sm border border-dashed transition-colors" style="border-color: #ef4444; color: #ef4444;" onmouseover="this.style.backgroundColor='#ef4444'; this.style.color='white';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ef4444';">
+                    Отменить сделку
+                </button>
+                {% elif is_initiator %}
+                <p class="text-xs mb-4" style="color: #999;">
+                    Вы получатель. После личной встречи владелец подтвердит передачу вещи.
+                    Вы можете перейти в чат для уточнения деталей или отменить сделку.
+                </p>
+                <div class="flex gap-3 mb-3">
+                    <a href="{% url 'chats:start_chat_from_deal' deal.id %}" class="flex-1 py-3 px-4 rounded-lg font-semibold text-sm text-center transition-colors" style="background-color: #D2C4B3; color: black;" onmouseover="this.style.backgroundColor='#c1b2a0'" onmouseout="this.style.backgroundColor='#D2C4B3'">
+                        Перейти в чат
+                    </a>
+                </div>
+                <button hx-get="{% url 'users:cancel_deal' deal.id %}" hx-target="#cancel-deal-container" hx-swap="innerHTML" onclick="document.getElementById('cancel-deal-container').classList.remove('hidden')" class="w-full py-3 px-4 rounded-lg font-semibold text-sm border border-dashed transition-colors" style="border-color: #ef4444; color: #ef4444;" onmouseover="this.style.backgroundColor='#ef4444'; this.style.color='white';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ef4444';">
+                    Отменить сделку
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        {% if deal.status == 'completed' and is_initiator and not deal.review %}
+        <div class="mb-6">
+            <div class="p-4 rounded-lg border border-dashed" style="background-color: #1a2a28; border-color: #D2C4B3;">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="font-semibold" style="color: #D2C4B3;">Сделка завершена!</p>
+                        <p class="text-sm mt-1" style="color: #999;">Оставьте отзыв о владельце</p>
+                    </div>
+                    <button hx-get="{% url 'users:deal_review_modal' deal.id %}" hx-target="#deal-review-container" hx-swap="innerHTML" onclick="document.getElementById('deal-review-container').classList.remove('hidden')" class="px-4 py-2 rounded-lg font-semibold text-sm transition-colors" style="background-color: #D2C4B3; color: black;" onmouseover="this.style.backgroundColor='#c1b2a0'" onmouseout="this.style.backgroundColor='#D2C4B3'">
+                        Оставить отзыв
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% if deal.status == 'completed' and is_owner %}
+        <div class="mb-6">
+            <div class="p-4 rounded-lg border border-dashed" style="background-color: #1a2a28; border-color: #D2C4B3;">
+                <p class="font-semibold" style="color: #D2C4B3;">Сделка завершена!</p>
+                <p class="text-sm mt-1" style="color: #999;">Вы подтвердили передачу вещи.</p>
+            </div>
+        </div>
+        {% endif %}
+        {% if deal.review %}
+        <div class="mb-6">
+            <div class="p-4 rounded-lg" style="background-color: #262626;">
+                <p class="font-semibold mb-2" style="color: white;">Отзыв по сделке:</p>
+                <div class="flex items-center gap-1 mb-2">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= deal.review.rating %}
+                            <svg class="w-5 h-5 text-[#D2C4B3]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        {% else %}
+                            <svg class="w-5 h-5 text-[#262626]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <p class="text-sm" style="color: #ccc;">{{ deal.review.comment }}</p>
+                <p class="text-xs mt-2" style="color: #666;">{{ deal.review.created_at|date:"d.m.Y" }}</p>
+            </div>
+        </div>
+        {% endif %}
+        {% if deal.status == 'cancelled' %}
+        <div class="mb-6">
+            <div class="p-4 rounded-lg border border-dashed" style="background-color: #2a1a1a; border-color: #ef4444;">
+                <p class="font-semibold text-red-400 mb-1">Сделка отменена</p>
+                {% if deal.cancel_reason %}
+                <p class="text-sm" style="color: #999;">{{ deal.cancel_reason }}</p>
+                {% endif %}
+                <p class="text-xs mt-2" style="color: #666;">{{ deal.cancelled_at|date:"d.m.Y в H:i" }}</p>
+            </div>
+        </div>
+        {% endif %}
+        <div class="mt-6">
+            <button onclick="closeDealModal()" class="w-full text-black font-semibold py-3 px-6 rounded-lg transition-colors duration-200 text-sm tracking-wide uppercase" style="background-color: #D2C4B3;" onmouseover="this.style.backgroundColor='#c1b2a0'" onmouseout="this.style.backgroundColor='#D2C4B3'">
+                Закрыть
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="cancel-deal-container" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4" onclick="if(event.target===this) closeCancelDealModal()"></div>
+<div id="deal-review-container" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4" onclick="if(event.target===this) closeDealReviewModal()"></div>
+
+<script>
+function closeDealModal() {
+    var modal = document.getElementById('deal-modal');
+    if (modal) { modal.classList.add('hidden'); modal.style.display = 'none'; }
+}
+function closeCancelDealModal() {
+    var container = document.getElementById('cancel-deal-container');
+    if (container) { container.classList.add('hidden'); container.innerHTML = ''; }
+}
+function closeDealReviewModal() {
+    var container = document.getElementById('deal-review-container');
+    if (container) { container.classList.add('hidden'); container.innerHTML = ''; }
+}
+</script>

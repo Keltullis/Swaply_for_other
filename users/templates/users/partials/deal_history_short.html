@@ -1,0 +1,51 @@
+{% load static %}
+
+{% if latest_deals %}
+<div class="space-y-3">
+    {% for deal in latest_deals %}
+    <div class="p-4 rounded-lg flex items-center justify-between cursor-pointer transition-all"
+         style="background-color: #1A1A1A; border: 1px solid #262626;"
+         hx-get="{% url 'users:deal_detail' deal.id %}"
+         hx-target="#deal-modal"
+         hx-swap="innerHTML"
+         onclick="document.getElementById('deal-modal').classList.remove('hidden')">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-lg flex items-center justify-center" style="background-color: #262626;">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                     style="color: #D2C4B3;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                          d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+            </div>
+            <div>
+                <p class="text-sm font-semibold" style="color: white;">{{ deal.deal_code }}</p>
+                <p class="text-xs" style="color: #666;">{{ deal.product.name|truncatechars:30 }}</p>
+            </div>
+        </div>
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold
+            {% if deal.status == 'active' %}bg-blue-500/20 text-blue-400 border border-blue-500/30
+            {% elif deal.status == 'completed' %}bg-[#D2C4B3]/20 text-[#D2C4B3] border border-[#D2C4B3]/30
+            {% elif deal.status == 'cancelled' %}bg-red-500/20 text-red-400 border border-red-500/30
+            {% endif %}">
+            {{ deal.get_status_display }}
+        </span>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-8">
+    <p class="text-sm" style="color: #666;">Пока нет сделок</p>
+</div>
+{% endif %}
+
+
+<div id="deal-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+     onclick="if(event.target===this) closeDealModal()">
+</div>
+
+<script>
+function closeDealModal() {
+    document.getElementById('deal-modal').classList.add('hidden');
+    document.getElementById('deal-modal').innerHTML = '';
+}
+</script>

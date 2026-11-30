@@ -1,0 +1,102 @@
+<div class="max-w-4xl mx-auto" style="background-color: #0C0C0C;">
+    <div class="mb-6">
+        <button hx-get="{% url 'users:my_listings' %}"
+                hx-target="#profile-main-content"
+                hx-swap="innerHTML"
+                class="font-semibold text-sm flex items-center gap-2"
+                style="color: #D2C4B3;">
+            ← Вернуться к списку объявлений
+        </button>
+    </div>
+    
+    <div style="background-color: #1A1A1A; border: 1px solid #262626;" class="rounded-lg shadow-lg overflow-hidden mb-6">
+        <div class="p-6">
+            <h2 class="text-2xl font-bold mb-4" style="color: white;">Детали заказа для товара</h2>
+            
+            <div class="flex gap-6 mb-6">
+                <div class="w-32 h-32 overflow-hidden rounded-lg flex-shrink-0" style="background-color: #262626;">
+                    {% if product.main_image %}
+                        <img src="{{ product.main_image.url }}" 
+                             alt="{{ product.name }}" 
+                             class="w-full h-full object-cover">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center">
+                            <span class="text-xs" style="color: #666;">No Image</span>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="flex-1">
+                    <h3 class="text-xl font-semibold mb-2" style="color: white;">{{ product.name }}</h3>
+                    <p class="text-sm mb-1" style="color: #999;">Категория: {{ product.category.name }}</p>
+                    <p class="text-sm" style="color: #999;">Цвет: {{ product.color }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div style="background-color: #1A1A1A; border: 1px solid #262626;" class="rounded-lg shadow-lg overflow-hidden">
+        <div class="p-6">
+            <h3 class="text-xl font-bold mb-4" style="color: white;">Ожидающие заказы ({{ orders.count }})</h3>
+            
+            {% if orders %}
+                <div class="space-y-4">
+                    {% for order in orders %}
+                        <div class="rounded-lg p-4" style="border: 1px solid #262626;">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <p class="text-sm font-semibold" style="color: white;">Заказ #{{ order.id }}</p>
+                                    <p class="text-xs" style="color: #666;">{{ order.created_at|date:"d.m.Y H:i" }}</p>
+                                </div>
+                                <span class="text-xs px-2 py-1 rounded font-semibold" style="background-color: #2d2d0a; color: #c4a747;">
+                                    Ожидает отправки
+                                </span>
+                            </div>
+                            
+                            <div class="rounded p-3 mb-3" style="background-color: #262626;">
+                                <p class="text-sm font-semibold mb-2" style="color: white;">Информация о покупателе:</p>
+                                <p class="text-sm mb-1" style="color: #ccc;">
+                                    <span class="font-semibold">Email:</span> {{ order.buyer_email }}
+                                </p>
+                                <p class="text-sm mb-1" style="color: #ccc;">
+                                    <span class="font-semibold">Адрес доставки:</span>
+                                </p>
+                                <p class="text-sm whitespace-pre-line" style="color: #999;">{{ order.delivery_address }}</p>
+                                <p class="text-sm mt-2" style="color: #ccc;">
+                                    <span class="font-semibold">Количество:</span> {{ order.quantity }} шт.
+                                </p>
+                            </div>
+                            
+                            <div class="flex gap-2">
+                                <form hx-post="{% url 'users:mark_order_shipped' order.id %}"
+                                      hx-target="#profile-main-content"
+                                      hx-swap="innerHTML"
+                                      class="flex-1">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="w-full text-black py-2 px-4 text-sm font-semibold transition-colors rounded"
+                                            style="background-color: #D2C4B3;"
+                                            onmouseover="this.style.backgroundColor='#c1b2a0'"
+                                            onmouseout="this.style.backgroundColor='#D2C4B3'">
+                                        ✓ Отметить как отправленное
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <p style="color: #999;">Нет ожидающих заказов</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="mt-6 rounded-lg p-4" style="background-color: #1a2a28; border: 1px solid #264d47;">
+        <p class="text-sm" style="color: #7dd3c0;">
+            <strong>Инструкция:</strong> После того как вы упакуете товар и отправите его по указанному адресу, 
+            нажмите кнопку "Отметить как отправленное". Покупатель получит уведомление об отправке.
+        </p>
+    </div>
+</div>

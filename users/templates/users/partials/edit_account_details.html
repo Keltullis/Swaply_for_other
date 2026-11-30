@@ -1,0 +1,75 @@
+<style>
+    .dotted-input {
+        border: none;
+        border-bottom: 2px dotted #D2C4B3;
+        background: transparent !important;
+        outline: none;
+        transition: border-color 0.3s ease;
+        color: white !important;
+        padding: 8px 0;
+        font-size: 14px;
+        width: 100%;
+    }
+    .dotted-input:focus {
+        border-bottom-color: #D2C4B3;
+    }
+    .dotted-input::placeholder {
+        color: #666;
+        font-weight: 500;
+    }
+    .form-field {
+        margin-bottom: 20px;
+    }
+    .error-message {
+        color: #ef4444;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+</style>
+
+<form method="post" 
+      id="edit-account-form"
+      action="{% url 'users:update_account_details' %}">
+    {% csrf_token %}
+    
+    <div class="grid grid-cols-2 gap-4">
+        <div class="form-field">
+            {{ form.first_name }}
+            {% if form.first_name.errors %}
+                <div class="error-message">{{ form.first_name.errors.0 }}</div>
+            {% endif %}
+        </div>
+        <div class="form-field">
+            {{ form.last_name }}
+            {% if form.last_name.errors %}
+                <div class="error-message">{{ form.last_name.errors.0 }}</div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="form-field">
+        {{ form.email }}
+        {% if form.email.errors %}
+            <div class="error-message">{{ form.email.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="flex gap-4">
+        <button 
+            type="submit"
+            class="text-black font-semibold py-2 px-4 transition-colors duration-200 text-sm tracking-wide rounded"
+            style="background-color: #D2C4B3;"
+            onmouseover="this.style.backgroundColor='#c1b2a0'"
+            onmouseout="this.style.backgroundColor='#D2C4B3'"
+        >
+            Сохранить
+        </button>
+        <button 
+            type="button"
+            onclick="location.reload()"
+            class="border border-[#262626] hover:border-[#D2C4B3] text-gray-300 hover:text-[#D2C4B3] font-semibold py-2 px-4 transition-colors duration-200 text-sm tracking-wide rounded"
+        >
+            Отмена
+        </button>
+    </div>
+</form>

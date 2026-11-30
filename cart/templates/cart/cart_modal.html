@@ -1,0 +1,125 @@
+<div id="cart-modal" class="fixed right-0 top-0 h-screen w-full max-w-md bg-[#0C0C0C] shadow-2xl z-50 transition-transform duration-300 border-l border-dashed border-[#262626]">
+    <div class="h-full flex flex-col">
+       
+        <div class="flex justify-between items-center p-6 border-b border-dashed border-[#262626]">
+            <h1 class="text-2xl font-bold text-white font-serif">Корзина (<span id="cart-count" class="text-[#D2C4B3]">{{ cart.total_items }}</span>)</h1>
+            <button onclick="closeCart()" class="w-10 h-10 flex items-center justify-center rounded-lg bg-[#1A1A1A] text-white hover:bg-[#262626] transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+       
+        <div class="flex-1 overflow-y-auto p-6">
+            <div id="cart-items" class="space-y-6">
+                {% for item in cart_items %}
+                    {% include 'cart/cart_item.html' %}
+                {% empty %}
+                    <div class="text-center py-20">
+                        <i data-lucide="shopping-bag" class="w-16 h-16 mx-auto text-[#262626] mb-4"></i>
+                        <p class="text-lg mb-4 text-gray-400">Ваша корзина пуста</p>
+                        <button onclick="closeCart()" class="px-6 py-2 rounded-lg bg-[#D2C4B3] text-black font-medium text-sm hover:bg-[#c1b2a0] transition-colors">
+                            Продолжить выбор
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+       
+        <div id="cart-summary" class="border-t border-dashed border-[#262626] p-6 bg-[#1A1A1A]">
+            {% if cart_items %}
+                {% include 'cart/cart_summary.html' %}
+            {% else %}
+                <div class="text-center text-gray-500">
+                    <p>Корзина пуста</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+<div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-70 z-40 transition-all duration-300" onclick="closeCart()"></div>
+
+<style>
+    #cart-modal {
+        transform: translateX(100%);
+    }
+    #cart-modal.open {
+        transform: translateX(0);
+    }
+    #cart-modal.closed {
+        transform: translateX(100%);
+    }
+    #cart-overlay {
+        opacity: 0;
+        visibility: hidden;
+    }
+    #cart-overlay.open {
+        opacity: 1;
+        visibility: visible;
+    }
+    #cart-overlay.closed {
+        opacity: 0;
+        visibility: hidden;
+    }
+    /* Custom scrollbar */
+    #cart-items::-webkit-scrollbar {
+        width: 4px;
+    }
+    #cart-items::-webkit-scrollbar-track {
+        background: #1A1A1A;
+    }
+    #cart-items::-webkit-scrollbar-thumb {
+        background: #262626;
+        border-radius: 2px;
+    }
+</style>
+
+<script>
+    function openCart() {
+        const modal = document.getElementById('cart-modal');
+        const overlay = document.getElementById('cart-overlay');
+        if (modal && overlay) {
+            modal.classList.remove('closed');
+            modal.classList.add('open');
+            overlay.classList.remove('closed');
+            overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+    }
+
+    function closeCart() {
+        const modal = document.getElementById('cart-modal');
+        const overlay = document.getElementById('cart-overlay');
+        if (modal && overlay) {
+            modal.classList.remove('open');
+            modal.classList.add('closed');
+            overlay.classList.remove('open');
+            overlay.classList.add('closed');
+            document.body.style.overflow = '';
+            setTimeout(() => {
+                const container = document.getElementById('cart-container');
+                if (container) {
+                    container.innerHTML = '';
+                }
+            }, 300);
+        }
+    }
+
+   
+    document.addEventListener('htmx:afterSwap', function(evt) {
+        if (evt.detail.target && evt.detail.target.id === 'cart-container') {
+            openCart();
+        }
+    });
+
+
+    (function() {
+        const modal = document.getElementById('cart-modal');
+        if (modal) {
+            setTimeout(openCart, 10);
+        }
+    })();
+</script>

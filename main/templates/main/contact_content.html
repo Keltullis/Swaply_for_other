@@ -1,0 +1,45 @@
+<div class="max-w-4xl mx-auto p-6">
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold mb-4" style="color: #D2C4B3;">Свяжитесь с нами</h1>
+        <p class="text-gray-300 text-lg">
+            Есть вопросы? Мы всегда рады помочь. Заполните форму ниже, и мы свяжемся с вами в ближайшее время.
+        </p>
+    </div>
+
+   
+    <div class="bg-[#1A1A1A] border border-dashed border-[#262626] p-8 rounded-2xl">
+        {% if already_sent %}
+            {% include 'main/contact_already_sent.html' %}
+        {% else %}
+            {% include 'main/contact_form.html' %}
+        {% endif %}
+    </div>
+
+   
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="text-center p-6 bg-[#1A1A1A] border border-dashed border-[#262626] rounded-2xl">
+            <svg class="w-8 h-8 mx-auto mb-3" style="color: #D2C4B3;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            <h3 class="font-semibold mb-1 text-white">Email</h3>
+            <p class="text-sm text-gray-400">swaplyhelper@gmail.com</p>
+        </div>
+        
+        <div class="text-center p-6 bg-[#1A1A1A] border border-dashed border-[#262626] rounded-2xl">
+            <svg class="w-8 h-8 mx-auto mb-3" style="color: #D2C4B3;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <h3 class="font-semibold mb-1 text-white">Время работы</h3>
+            <p class="text-sm text-gray-400">Пн-Пт: 9:00 - 18:00</p>
+        </div>
+        
+        <div class="text-center p-6 bg-[#1A1A1A] border border-dashed border-[#262626] rounded-2xl">
+            <svg class="w-8 h-8 mx-auto mb-3" style="color: #D2C4B3;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <h3 class="font-semibold mb-1 text-white">Адрес</h3>
+            <p class="text-sm text-gray-400">Челябинск, Комсомольский пр-т., 113а</p>
+        </div>
+    </div>
+</div>

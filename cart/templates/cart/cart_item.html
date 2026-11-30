@@ -1,0 +1,36 @@
+<div class="cart-item pb-6 border-b border-dashed border-[#262626]" id="cart-item-{{ item.id }}">
+    <div class="flex gap-4">
+      
+        <div class="w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden bg-[#1A1A1A]">
+            {% if item.product.main_image %}
+                <img src="{{ item.product.main_image.url }}" 
+                     alt="{{ item.product.name }}" 
+                     class="w-full h-full object-cover">
+            {% else %}
+                <div class="w-full h-full flex items-center justify-center">
+                    <i data-lucide="image-off" class="w-8 h-8 text-[#262626]"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        
+        <div class="flex-1 flex flex-col justify-between">
+            <div>
+                <h3 class="font-semibold text-white text-sm mb-1">{{ item.product.name }}</h3>
+            </div>
+            
+            
+            <div class="flex items-center justify-end mt-2">
+                <button class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:text-red-400 hover:bg-[#1A1A1A] transition-colors"
+                        hx-post="{% url 'cart:remove_item' item.id %}"
+                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                        hx-target="#cart-modal"
+                        hx-swap="outerHTML"
+                        hx-trigger="click"
+                        hx-on::after-request="window.forceUpdateCart && window.forceUpdateCart();">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

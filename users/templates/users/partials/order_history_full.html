@@ -1,0 +1,107 @@
+{% load static %}
+
+<div style="background-color: #0C0C0C; border: 1px solid #262626;" class="p-6 rounded-lg shadow-lg">
+    <h2 class="text-2xl font-bold mb-6 tracking-wide" style="color: white;">
+        История заказов
+    </h2>
+    
+    {% if orders %}
+        <div class="space-y-4">
+            {% for order in orders %}
+                <div class="border rounded-lg p-4 cursor-pointer transition-colors" style="border-color: #262626; background-color: transparent;"
+                     hx-get="{% url 'users:order_detail' order.id %}"
+                     hx-target="#order-modal"
+                     hx-swap="innerHTML"
+                     onclick="document.getElementById('order-modal').classList.remove('hidden')">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <p class="font-semibold text-base" style="color: white;">Заказ #{{ order.order_code }}</p>
+                            <p class="text-sm mt-1" style="color: #999;">{{ order.created_at|date:"d.m.Y в H:i" }}</p>
+                            <p class="text-sm mt-2" style="color: #ccc;">
+                                <span class="font-medium">Получатель:</span> {{ order.last_name }} {{ order.first_name }}{% if order.patronymic %} {{ order.patronymic }}{% endif %}
+                            </p>
+                            <p class="text-sm" style="color: #ccc;">
+                                <span class="font-medium">Группа:</span> {{ order.group_number }}
+                            </p>
+                            <p class="text-sm" style="color: #ccc;">
+                                <span class="font-medium">Адрес:</span> {{ order.get_delivery_address_display_full }}
+                            </p>
+                            {% for item in order.items.all %}
+                                {% if item.product.owner == request.user %}
+                                <p class="text-sm mt-2 p-2 rounded border-l-2" style="background-color: #0a3a0a; border-color: #22c55e; color: #4ade80;">
+                                    <span class="font-medium">Вы - отправитель</span><br>
+                                    <span class="text-xs">Номер заказа: {{ order.order_code }}</span>
+                                </p>
+                                {% endif %}
+                            {% endfor %}
+                            {% if order.user != request.user %}
+                                {% for item in order.items.all %}
+                                    {% if item.product.owner != request.user %}
+                                    <p class="text-sm mt-2 p-2 rounded border-l-2" style="background-color: #0c1e3d; border-color: #3b82f6; color: #60a5fa;">
+                                        <span class="font-medium">Отправитель:</span> 
+                                        <span>{{ item.product.owner.last_name }} {{ item.product.owner.first_name }}</span>
+                                    </p>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-block px-3 py-1 text-xs font-semibold rounded-full
+                                {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                {% elif order.status == 'processing' %}bg-blue-100 text-blue-800
+                                {% elif order.status == 'shipped' %}bg-purple-100 text-purple-800
+                                {% elif order.status == 'delivered' %}bg-green-100 text-green-800
+                                {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                                {% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3 pt-3" style="border-top: 1px solid #262626;">
+                        <p class="text-xs" style="color: #666;">Товары:</p>
+                        <div class="flex flex-wrap gap-2">
+                            {% for item in order.items.all|slice:":3" %}
+                                <span class="text-xs px-2 py-1 rounded" style="background-color: #1A1A1A; color: #999;">
+                                    {{ item.product.name }} ({{ item.quantity }} шт.)
+                                </span>
+                            {% endfor %}
+                            {% if order.items.count > 3 %}
+                                <span class="text-xs" style="color: #666;">
+                                    +{{ order.items.count|add:"-3" }} ещё
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-12">
+            <p class="mb-4" style="color: #999;">У вас ещё не было заказов</p>
+            <a href="{% url 'main:index' %}" 
+               class="inline-block text-black font-semibold py-2 px-6 rounded-lg transition-colors duration-200 text-sm tracking-wide"
+               style="background-color: #D2C4B3;"
+               onmouseover="this.style.backgroundColor='#c1b2a0'"
+               onmouseout="this.style.backgroundColor='#D2C4B3'">
+                Начать покупки
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<div id="order-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+</div>
+
+<script>
+function closeOrderModal() {
+    document.getElementById('order-modal').classList.add('hidden');
+    document.getElementById('order-modal').innerHTML = '';
+}
+
+document.getElementById('order-modal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeOrderModal();
+    }
+});
+</script>

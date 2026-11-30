@@ -1,0 +1,114 @@
+<div class="max-w-2xl mx-auto px-4 py-6">
+    <h1 class="text-2xl font-bold mb-2" style="color: white;">Договориться о встрече</h1>
+    <p class="text-sm mb-6" style="color: #999;">Выберите удобное место и время для передачи вещи</p>
+    
+
+    <div class="mb-6 p-4 rounded-lg flex gap-4" style="background-color: #1A1A1A; border: 1px solid #262626;">
+        <div class="w-16 h-16 flex-shrink-0 rounded" style="background-color: #0C0C0C;">
+            {% if product.main_image %}
+                <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="w-full h-full object-contain rounded">
+            {% else %}
+                <div class="w-full h-full flex items-center justify-center">
+                    <span class="text-xs" style="color: #666;">Нет фото</span>
+                </div>
+            {% endif %}
+        </div>
+        <div>
+            <h3 class="font-semibold text-sm" style="color: white;">{{ product.name }}</h3>
+            <p class="text-xs mt-1" style="color: #999;">Владелец: {{ product.owner.first_name }} {{ product.owner.last_name }}</p>
+            <p class="text-xs mt-1" style="color: #D2C4B3;">Безвозмездная передача</p>
+        </div>
+    </div>
+
+   
+    <form hx-post="{% url 'users:create_deal' product.slug %}"
+          hx-target="#profile-main-content"
+          class="space-y-5">
+        {% csrf_token %}
+        
+       
+        <div>
+            <label class="block text-sm mb-2 font-medium" style="color: #ccc;">
+                <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #D2C4B3;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    Место встречи
+                </span>
+            </label>
+            {{ form.meeting_place }}
+            {% if form.meeting_place.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.meeting_place.errors.0 }}</p>
+            {% endif %}
+            <p class="text-xs mt-1" style="color: #555;">Укажите точное место, чтобы легко найти друг друга</p>
+        </div>
+
+       
+        <div>
+            <label class="block text-sm mb-2 font-medium" style="color: #ccc;">
+                <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #D2C4B3;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    Дата и время
+                </span>
+            </label>
+            {{ form.meeting_date }}
+            {% if form.meeting_date.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.meeting_date.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+     
+        <div>
+            <label class="block text-sm mb-2 font-medium" style="color: #ccc;">
+                <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #D2C4B3;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
+                    </svg>
+                    Сообщение владельцу (необязательно)
+                </span>
+            </label>
+            {{ form.initiator_note }}
+            {% if form.initiator_note.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.initiator_note.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+    
+        <div class="p-4 rounded-lg border border-dashed" style="background-color: #0C0C0C; border-color: #262626;">
+            <div class="flex gap-3">
+                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #D2C4B3;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <div>
+                    <p class="text-xs font-semibold mb-1" style="color: #D2C4B3;">Как это работает?</p>
+                    <p class="text-xs" style="color: #666;">1. Вы предлагаете место и время встречи</p>
+                    <p class="text-xs" style="color: #666;">2. Встречаетесь лично и передаете вещь</p>
+                    <p class="text-xs" style="color: #666;">3. Обе стороны подтверждают передачу в приложении</p>
+                    <p class="text-xs" style="color: #666;">4. Сделка завершена — можно оставить отзыв</p>
+                </div>
+            </div>
+        </div>
+        
+      
+        <div class="flex gap-3">
+            <button type="button"
+                    onclick="history.back()"
+                    class="flex-1 py-3 px-4 rounded-lg font-semibold text-sm border border-dashed transition-colors"
+                    style="border-color: #262626; color: #999;"
+                    onmouseover="this.style.borderColor='#D2C4B3'; this.style.color='white';"
+                    onmouseout="this.style.borderColor='#262626'; this.style.color='#999';">
+                Назад
+            </button>
+            <button type="submit" 
+                    class="flex-1 py-3 px-4 rounded-lg font-semibold text-sm transition-colors"
+                    style="background-color: #D2C4B3; color: black;"
+                    onmouseover="this.style.backgroundColor='#c1b2a0'"
+                    onmouseout="this.style.backgroundColor='#D2C4B3'">
+                Предложить встречу
+            </button>
+        </div>
+    </form>
+</div>

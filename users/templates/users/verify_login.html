@@ -1,0 +1,177 @@
+{% extends 'main/base.html' %}
+{% block content %}
+<style>
+    .swaply-input {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid #333;
+        color: white;
+        width: 100%;
+        padding: 12px 0;
+        outline: none;
+        transition: border-color 0.3s ease;
+        text-align: center;
+        font-size: 1.5rem;
+        letter-spacing: 0.5em;
+    }
+    .swaply-input:focus {
+        border-bottom-color: #D2C4B3;
+    }
+</style>
+
+<div class="min-h-screen flex items-center justify-center bg-[#0C0C0C] py-20">
+    <div class="w-full max-w-md p-8 border border-dashed border-[#333] relative text-center">
+        <!-- Corner accents -->
+        <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+        <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+        <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+        <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+
+        <div class="mb-6 flex justify-center">
+            <div class="w-16 h-16 rounded-full border border-dashed border-[#333] flex items-center justify-center text-[#D2C4B3]">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            </div>
+        </div>
+
+        <h1 class="text-2xl font-bold text-white mb-2 tracking-tight">Подтверждение входа</h1>
+        <p class="text-gray-500 mb-8 text-sm">
+            Мы отправили 6-значный код на<br>
+            <span class="text-white font-medium">{{ email }}</span>
+        </p>
+        
+        {% if messages %}
+            <div class="mb-8">
+                {% for message in messages %}
+                    <div class="text-[#D2C4B3] text-sm border border-dashed border-[#333] py-2">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        <form method="post" action="{% url 'users:verify_login' %}" class="space-y-8">
+            {% csrf_token %}
+            
+            <div>
+                {{ form.code }}
+                {% if form.code.errors %}
+                    <div class="text-red-500 text-xs mt-2">{{ form.code.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <button 
+                type="submit"
+                class="w-full bg-[#D2C4B3] text-black font-medium py-4 px-6 hover:bg-white transition-colors duration-300 text-sm uppercase tracking-wider"
+            >
+                Подтвердить
+            </button>
+        </form>
+        
+        <div class="mt-8 pt-8 border-t border-dashed border-[#333]">
+            <p class="text-gray-600 text-sm mb-3">Не получили код?</p>
+            <button 
+                id="resendButton"
+                onclick="resendCode()"
+                class="text-white hover:text-[#D2C4B3] text-sm uppercase tracking-wider transition-colors"
+            >
+                Отправить повторно
+            </button>
+            <div id="resendMessage" class="mt-2 text-sm hidden"></div>
+        </div>
+        
+        <div class="mt-6">
+            <a href="{% url 'users:login' %}" class="text-gray-500 hover:text-[#D2C4B3] text-xs uppercase tracking-wider transition-colors">
+                Вернуться к входу
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const codeInput = document.getElementById('id_code');
+        if (codeInput) {
+            codeInput.classList.add('swaply-input');
+            codeInput.placeholder = '000000';
+            codeInput.focus();
+            
+            codeInput.addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^0-9]/g, '');
+                if (this.value.length === 6) {
+                    if (this.form.requestSubmit) {
+                        this.form.requestSubmit();
+                    } else {
+                        this.form.submit();
+                    }
+                }
+            });
+        }
+    });
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    function resendCode() {
+        const button = document.getElementById('resendButton');
+        const messageDiv = document.getElementById('resendMessage');
+        
+        button.disabled = true;
+        button.classList.add('opacity-50', 'cursor-not-allowed');
+        button.textContent = 'Отправка...';
+        
+        fetch('{% url "users:resend_login_verification" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            messageDiv.classList.remove('hidden');
+            if (data.success) {
+                messageDiv.className = 'mt-2 text-sm text-[#D2C4B3]';
+                messageDiv.textContent = data.message;
+            } else {
+                messageDiv.className = 'mt-2 text-sm text-red-500';
+                messageDiv.textContent = data.message;
+            }
+            
+            let countdown = 60;
+            button.textContent = `Подождите ${countdown}с`;
+            
+            const timer = setInterval(() => {
+                countdown--;
+                if (countdown > 0) {
+                    button.textContent = `Подождите ${countdown}с`;
+                } else {
+                    clearInterval(timer);
+                    button.disabled = false;
+                    button.classList.remove('opacity-50', 'cursor-not-allowed');
+                    button.textContent = 'Отправить повторно';
+                }
+            }, 1000);
+        })
+        .catch(error => {
+            console.error('[v0] Error resending code:', error);
+            messageDiv.classList.remove('hidden');
+            messageDiv.className = 'mt-2 text-sm text-red-500';
+            messageDiv.textContent = 'Произошла ошибка. Попробуйте снова.';
+            
+            button.disabled = false;
+            button.classList.remove('opacity-50', 'cursor-not-allowed');
+            button.textContent = 'Отправить повторно';
+        });
+    }
+</script>
+{% endblock %}

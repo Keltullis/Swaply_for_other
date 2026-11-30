@@ -1,0 +1,180 @@
+<div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" 
+     id="filter-overlay"
+     onclick="if(event.target === this) closeFilterModal()">
+
+    <div class="bg-[#0C0C0C] border border-dashed border-[#333] w-full max-w-2xl max-h-[90vh] overflow-y-auto relative" onclick="event.stopPropagation()">
+        <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+        <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+        <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+        <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+
+
+        <div class="sticky top-0 bg-[#0C0C0C] border-b border-dashed border-[#333] px-6 py-4 flex items-center justify-between z-10">
+            <h2 class="text-xl font-bold text-white uppercase tracking-tight">Фильтры</h2>
+            <button onclick="closeFilterModal()"
+                    class="text-gray-500 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+
+        <form id="filter-form" class="p-6 space-y-8">
+
+            {% if search_query %}
+            <input type="hidden" name="q" value="{{ search_query }}">
+            {% endif %}
+
+
+            <div class="space-y-3">
+                <label class="block text-xs font-bold text-[#D2C4B3] uppercase tracking-wider">Категория</label>
+                <select name="category"
+                        class="w-full bg-transparent border border-[#333] text-white py-3 px-4 text-sm focus:outline-none focus:border-[#D2C4B3] transition-colors appearance-none">
+                    <option value="" class="bg-[#0C0C0C]">Все категории</option>
+                    {% for category in categories %}
+                    <option value="{{ category.slug }}" class="bg-[#0C0C0C]" {% if filter_params.category == category.slug or current_category == category.slug %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+
+            <div class="space-y-3">
+                <label class="block text-xs font-bold text-[#D2C4B3] uppercase tracking-wider">Бренд</label>
+                <input type="text"
+                       name="brand"
+                       value="{{ filter_params.brand }}"
+                       placeholder="Введите бренд"
+                       class="w-full bg-transparent border border-[#333] text-white py-3 px-4 text-sm focus:outline-none focus:border-[#D2C4B3] transition-colors placeholder-gray-700">
+            </div>
+
+
+            <div class="space-y-3">
+                <label class="block text-xs font-bold text-[#D2C4B3] uppercase tracking-wider">Состояние</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="condition" value="" class="peer sr-only" {% if not filter_params.condition %}checked{% endif %}>
+                        <div class="border border-[#333] text-gray-500 py-2 px-3 text-center text-sm peer-checked:border-[#D2C4B3] peer-checked:text-white transition-colors hover:border-gray-600">Все</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="condition" value="new" class="peer sr-only" {% if filter_params.condition == 'new' %}checked{% endif %}>
+                        <div class="border border-[#333] text-gray-500 py-2 px-3 text-center text-sm peer-checked:border-[#D2C4B3] peer-checked:text-white transition-colors hover:border-gray-600">Новое</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="condition" value="good" class="peer sr-only" {% if filter_params.condition == 'good' %}checked{% endif %}>
+                        <div class="border border-[#333] text-gray-500 py-2 px-3 text-center text-sm peer-checked:border-[#D2C4B3] peer-checked:text-white transition-colors hover:border-gray-600">Хорошее</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="condition" value="fair" class="peer sr-only" {% if filter_params.condition == 'fair' %}checked{% endif %}>
+                        <div class="border border-[#333] text-gray-500 py-2 px-3 text-center text-sm peer-checked:border-[#D2C4B3] peer-checked:text-white transition-colors hover:border-gray-600 break-words">Удовлетворительное</div>
+                    </label>
+                </div>
+            </div>
+
+
+            <div class="space-y-3">
+                <label class="block text-xs font-bold text-[#D2C4B3] uppercase tracking-wider">Цвет</label>
+                <input type="text"
+                       name="color"
+                       value="{{ filter_params.color }}"
+                       placeholder="Введите цвет"
+                       class="w-full bg-transparent border border-[#333] text-white py-3 px-4 text-sm focus:outline-none focus:border-[#D2C4B3] transition-colors placeholder-gray-700">
+            </div>
+
+
+            <div class="space-y-3">
+                <label class="block text-xs font-bold text-[#D2C4B3] uppercase tracking-wider">Размер</label>
+                <input type="text"
+                       name="size"
+                       value="{{ filter_params.size }}"
+                       placeholder="Введите размер (например: 42, M, XL)"
+                       class="w-full bg-transparent border border-[#333] text-white py-3 px-4 text-sm focus:outline-none focus:border-[#D2C4B3] transition-colors placeholder-gray-700 normal-case">
+            </div>
+
+
+            <div class="flex gap-4 pt-6 border-t border-dashed border-[#333]">
+                <button type="submit"
+                        class="flex-1 bg-[#D2C4B3] text-black font-medium py-3 hover:bg-white transition-colors uppercase tracking-wider text-sm">
+                    Применить
+                </button>
+                <button type="button"
+                        onclick="resetFilters()"
+                        class="flex-1 border border-[#333] text-gray-400 py-3 hover:text-white hover:border-white transition-colors uppercase tracking-wider text-sm">
+                    Сбросить
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const filterForm = document.getElementById('filter-form');
+        if (filterForm) {
+            filterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(filterForm);
+
+
+                if (!formData.get('q')) {
+                    const catalogSearchInput = document.getElementById('catalog-search-input');
+                    if (catalogSearchInput && catalogSearchInput.value.trim()) {
+                        formData.set('q', catalogSearchInput.value.trim());
+                    }
+                }
+
+                const params = new URLSearchParams(formData);
+
+
+                const cleanParams = new URLSearchParams();
+                params.forEach(function(value, key) {
+                    if (value) cleanParams.set(key, value);
+                });
+
+                const categoryValue = formData.get('category');
+                let url;
+                if (categoryValue) {
+
+                    cleanParams.delete('category');
+                    const paramStr = cleanParams.toString();
+                    url = '/catalog/' + categoryValue + '/' + (paramStr ? '?' + paramStr : '');
+                } else {
+                    const paramStr = cleanParams.toString();
+                    url = '{% url "main:catalog_all" %}' + (paramStr ? '?' + paramStr : '');
+                }
+
+                htmx.ajax('GET', url, {
+                    target: '#main-content',
+                    swap: 'innerHTML'
+                }).then(() => {
+                    closeFilterModal();
+                });
+            });
+        }
+    })();
+
+    function resetFilters() {
+
+        let query = '{{ search_query|default:"" }}';
+        if (!query) {
+            const catalogSearchInput = document.getElementById('catalog-search-input');
+            if (catalogSearchInput) query = catalogSearchInput.value.trim();
+        }
+
+        let url = '{% if current_category %}{% url "main:catalog" category_slug=current_category %}{% else %}{% url "main:catalog_all" %}{% endif %}';
+        if (query) url += '?q=' + encodeURIComponent(query);
+
+        htmx.ajax('GET', url, {
+            target: '#main-content',
+            swap: 'innerHTML'
+        }).then(() => {
+            closeFilterModal();
+        });
+    }
+    function closeFilterModal() {
+        const overlay = document.getElementById("filter-overlay");
+        if (overlay) overlay.remove();
+    }
+</script>

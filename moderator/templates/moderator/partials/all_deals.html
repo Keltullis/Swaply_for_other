@@ -1,0 +1,99 @@
+<div>
+    <h2 class="text-xl font-bold text-white mb-6 uppercase tracking-tight">Все обмены</h2>
+    
+    <div class="flex gap-2 mb-6 border-b border-dashed border-[#333] pb-4">
+        <a href="?status=all" 
+           hx-get="{% url 'moderator:all_deals' %}?status=all"
+           hx-target="#moderator-content"
+           hx-swap="innerHTML"
+           class="px-4 py-2 text-sm uppercase tracking-wider transition-colors {% if current_status == 'all' %}bg-[#D2C4B3] text-black{% else %}border border-[#333] text-gray-400 hover:text-white{% endif %}">
+            Все
+        </a>
+        <a href="?status=active" 
+           hx-get="{% url 'moderator:all_deals' %}?status=active"
+           hx-target="#moderator-content"
+           hx-swap="innerHTML"
+           class="px-4 py-2 text-sm uppercase tracking-wider transition-colors {% if current_status == 'active' %}bg-[#D2C4B3] text-black{% else %}border border-[#333] text-gray-400 hover:text-white{% endif %}">
+            Активные
+        </a>
+        <a href="?status=completed" 
+           hx-get="{% url 'moderator:all_deals' %}?status=completed"
+           hx-target="#moderator-content"
+           hx-swap="innerHTML"
+           class="px-4 py-2 text-sm uppercase tracking-wider transition-colors {% if current_status == 'completed' %}bg-[#D2C4B3] text-black{% else %}border border-[#333] text-gray-400 hover:text-white{% endif %}">
+            Выполненные
+        </a>
+        <a href="?status=cancelled" 
+           hx-get="{% url 'moderator:all_deals' %}?status=cancelled"
+           hx-target="#moderator-content"
+           hx-swap="innerHTML"
+           class="px-4 py-2 text-sm uppercase tracking-wider transition-colors {% if current_status == 'cancelled' %}bg-[#D2C4B3] text-black{% else %}border border-[#333] text-gray-400 hover:text-white{% endif %}">
+            Отменённые
+        </a>
+    </div>
+    
+    {% if deals %}
+        <div class="space-y-4">
+            {% for deal in deals %}
+                <div class="border border-dashed border-[#333] p-3 sm:p-4 relative group hover:border-[#D2C4B3] transition-colors">
+                    <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                    <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                    <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                    <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                    
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2 flex-wrap">
+                                <span class="text-xs text-gray-500">Код: {{ deal.deal_code }}</span>
+                                <span class="text-[#333]">|</span>
+                                <span class="text-xs text-gray-500">{{ deal.created_at|date:"d.m.Y H:i" }}</span>
+                                {% if deal.status == 'active' %}
+                                    <span class="px-2 py-0.5 text-xs font-medium bg-yellow-900 text-yellow-300 rounded">Активная</span>
+                                {% elif deal.status == 'completed' %}
+                                    <span class="px-2 py-0.5 text-xs font-medium bg-green-900 text-green-300 rounded">Выполнена</span>
+                                {% else %}
+                                    <span class="px-2 py-0.5 text-xs font-medium bg-red-900 text-red-300 rounded">Отменена</span>
+                                {% endif %}
+                            </div>
+                            
+                            <h3 class="font-medium text-white mb-1 text-sm">{{ deal.product.name }}</h3>
+                            
+                            <div class="text-xs text-gray-500 space-y-1 mt-2">
+                                <p>Получатель: {{ deal.initiator.first_name }} {{ deal.initiator.last_name }} ({{ deal.initiator.email }})</p>
+                                <p>Владелец: {{ deal.owner.first_name }} {{ deal.owner.last_name }} ({{ deal.owner.email }})</p>
+                                <p>Место встречи: {{ deal.meeting_place }}</p>
+                                <p>Время встречи: {{ deal.meeting_date|date:"d.m.Y H:i" }}</p>
+                                {% if deal.cancel_reason %}
+                                    <p class="text-red-400">Причина отмены: {{ deal.cancel_reason }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-2 sm:flex-col sm:items-end">
+                            <button hx-post="{% url 'moderator:delete_deal' deal.id %}"
+                                    hx-target="#moderator-content"
+                                    hx-swap="innerHTML"
+                                    hx-confirm="Удалить эту сделку? Это действие нельзя отменить."
+                                    class="px-3 py-1.5 text-xs font-medium border border-red-700 hover:border-red-500 text-red-400 hover:text-red-300 rounded transition-colors">
+                                Удалить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="border border-dashed border-[#333] p-12 text-center relative">
+            <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333]"></div>
+            <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333]"></div>
+            <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333]"></div>
+            <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333]"></div>
+            
+            <svg class="mx-auto h-16 w-16 text-[#333] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+            </svg>
+            <h3 class="text-lg font-bold text-white uppercase tracking-tight">Нет сделок</h3>
+            <p class="mt-2 text-sm text-gray-500 uppercase tracking-wider">Сделок с таким статусом не найдено</p>
+        </div>
+    {% endif %}
+</div>

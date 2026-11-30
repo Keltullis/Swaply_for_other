@@ -1,0 +1,104 @@
+<div class="rounded-lg max-w-md w-full" style="background-color: #1A1A1A; border: 1px solid #262626;" onclick="event.stopPropagation()">
+    <div class="p-6">
+ 
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h2 class="text-xl font-bold" style="color: white;">Оставить отзыв</h2>
+                <p class="text-sm mt-1" style="color: #999;">Заказ #{{ order.order_code }}</p>
+            </div>
+            <button onclick="closeReviewModal()" class="text-2xl leading-none" style="color: #666;">&times;</button>
+        </div>
+        
+
+        <div class="mb-6 p-4 rounded-lg" style="background-color: #262626;">
+            <p class="text-sm" style="color: #999;">Продавец:</p>
+            <p class="font-semibold" style="color: white;">{{ seller.first_name }} {{ seller.last_name }}</p>
+        </div>
+        
+     
+        <form hx-post="{% url 'users:create_review' order.id %}"
+              hx-target="#order-modal"
+              hx-swap="innerHTML"
+              hx-on::after-request="if(event.detail.successful) closeReviewModal()">
+            {% csrf_token %}
+            
+           
+            <div class="mb-6">
+                <p class="text-sm mb-3" style="color: #999;">Ваша оценка:</p>
+                <div class="flex gap-2" id="star-rating">
+                    {% for i in "12345" %}
+                    <button type="button" 
+                            class="star-btn w-10 h-10 rounded-lg flex items-center justify-center transition-all"
+                            style="background-color: #262626;"
+                            data-rating="{{ forloop.counter }}"
+                            onclick="setRating({{ forloop.counter }})">
+                        <svg class="w-6 h-6 star-icon" fill="currentColor" viewBox="0 0 20 20" style="color: #404040;">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                        </svg>
+                    </button>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="rating" id="rating-input" value="" required>
+                <p id="rating-error" class="text-red-400 text-sm mt-2 hidden">Пожалуйста, выберите оценку</p>
+            </div>
+            
+           
+            <div class="mb-6">
+                <label class="block text-sm mb-2" style="color: #999;">Комментарий:</label>
+                {{ form.comment }}
+                {% if form.comment.errors %}
+                    <p class="text-red-400 text-sm mt-1">{{ form.comment.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            
+            <div class="flex gap-3">
+                <button type="button" 
+                        onclick="closeReviewModal()"
+                        class="flex-1 py-3 px-4 rounded-lg font-semibold text-sm border border-dashed transition-colors"
+                        style="border-color: #262626; color: #999;"
+                        onmouseover="this.style.borderColor='#D2C4B3'; this.style.color='white';"
+                        onmouseout="this.style.borderColor='#262626'; this.style.color='#999';">
+                    Отмена
+                </button>
+                <button type="submit" 
+                        id="submit-review-btn"
+                        class="flex-1 py-3 px-4 rounded-lg font-semibold text-sm transition-colors"
+                        style="background-color: #D2C4B3; color: black;"
+                        onmouseover="this.style.backgroundColor='#c1b2a0'"
+                        onmouseout="this.style.backgroundColor='#D2C4B3'">
+                    Отправить
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let selectedRating = 0;
+
+function setRating(rating) {
+    selectedRating = rating;
+    document.getElementById('rating-input').value = rating;
+    document.getElementById('rating-error').classList.add('hidden');
+    
+    const stars = document.querySelectorAll('.star-btn');
+    stars.forEach((star, index) => {
+        const icon = star.querySelector('.star-icon');
+        if (index < rating) {
+            icon.style.color = '#D2C4B3';
+            star.style.backgroundColor = '#3a3a3a';
+        } else {
+            icon.style.color = '#404040';
+            star.style.backgroundColor = '#262626';
+        }
+    });
+}
+
+document.querySelector('form').addEventListener('submit', function(e) {
+    if (!selectedRating) {
+        e.preventDefault();
+        document.getElementById('rating-error').classList.remove('hidden');
+    }
+});
+</script>

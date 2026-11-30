@@ -1,0 +1,194 @@
+{% load tz %}
+<div>
+    <div class="mb-6">
+        <button hx-get="{% if moderation.status == 'approved' %}{% url 'moderator:approved_listings' %}{% elif moderation.status == 'rejected' %}{% url 'moderator:rejected_listings' %}{% else %}{% url 'moderator:pending_listings' %}{% endif %}"
+                hx-target="#moderator-content"
+                hx-swap="innerHTML"
+                class="text-gray-500 hover:text-[#D2C4B3] flex items-center gap-2 text-sm uppercase tracking-wider transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Назад к списку
+        </button>
+    </div>
+
+    <div class="border border-dashed border-[#333] p-4 sm:p-6 relative">
+        <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+        <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+        <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+        <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+        
+        <h2 class="text-xl sm:text-2xl font-bold text-white mb-6 uppercase tracking-tight">{{ product.name }}</h2>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 mb-6">
+          
+            <div>
+                {% if product.main_image %}
+                    <div class="aspect-square bg-[#1A1A1A] mb-4 overflow-hidden relative group cursor-pointer"
+                         onclick="openImageModal('{{ product.main_image.url }}')">
+                        <img src="{{ product.main_image.url }}" 
+                             alt="{{ product.name }}"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                            <svg class="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                {% if product.images.all %}
+                    <div class="grid grid-cols-4 gap-2">
+                        {% for image in product.images.all %}
+                            <div class="aspect-square bg-[#1A1A1A] overflow-hidden relative group cursor-pointer"
+                                 onclick="openImageModal('{{ image.image.url }}')">
+                                <img src="{{ image.image.url }}" 
+                                     alt="{{ product.name }}"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+          
+            <div class="space-y-4 sm:space-y-6">
+                <div>
+                    <h3 class="text-xs font-bold text-[#D2C4B3] mb-2 uppercase tracking-wider">Описание</h3>
+                    <p class="text-gray-400 text-sm">{{ product.description }}</p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div class="border border-dashed border-[#333] p-3">
+                        <h3 class="text-xs font-bold text-[#D2C4B3] mb-1 uppercase tracking-wider">Категория</h3>
+                        <p class="text-white text-sm">{{ product.category.name }}</p>
+                    </div>
+                    
+                    <div class="border border-dashed border-[#333] p-3">
+                        <h3 class="text-xs font-bold text-[#D2C4B3] mb-1 uppercase tracking-wider">Состояние</h3>
+                        <p class="text-white text-sm">{% if product.condition %}{{ product.get_condition_display }}{% else %}Не указано{% endif %}</p>
+                    </div>
+                    
+                    <div class="border border-dashed border-[#333] p-3">
+                        <h3 class="text-xs font-bold text-[#D2C4B3] mb-1 uppercase tracking-wider">Цвет</h3>
+                        <p class="text-white text-sm">{{ product.color|default:"Не указан" }}</p>
+                    </div>
+                    
+                    <div class="border border-dashed border-[#333] p-3">
+                        <h3 class="text-xs font-bold text-[#D2C4B3] mb-1 uppercase tracking-wider">Материал</h3>
+                        <p class="text-white text-sm">{{ product.material|default:"Не указан" }}</p>
+                    </div>
+                    
+                    <div class="border border-dashed border-[#333] p-3">
+                        <h3 class="text-xs font-bold text-[#D2C4B3] mb-1 uppercase tracking-wider">Бренд</h3>
+                        <p class="text-white text-sm">{{ product.brand|default:"Не указан" }}</p>
+                    </div>
+                    
+                    <div class="border border-dashed border-[#333] p-3">
+                        <h3 class="text-xs font-bold text-[#D2C4B3] mb-1 uppercase tracking-wider">Количество</h3>
+                        <p class="text-white text-sm">{{ product.total_stock }}</p>
+                    </div>
+                </div>
+                
+                <div class="border border-dashed border-[#333] p-3">
+                    <h3 class="text-xs font-bold text-[#D2C4B3] mb-1 uppercase tracking-wider">Автор объявления</h3>
+                    <p class="text-white text-sm">{{ product.owner.first_name }} {{ product.owner.last_name }}</p>
+                    <p class="text-gray-500 text-xs">{{ product.owner.email }}</p>
+                </div>
+                
+                <div class="border border-dashed border-[#333] p-3">
+                    <h3 class="text-xs font-bold text-[#D2C4B3] mb-1 uppercase tracking-wider">Дата создания</h3>
+                    <p class="text-white text-sm js-local-time" data-utc="{{ moderation.created_at|date:'c' }}"></p>
+                </div>
+            </div>
+        </div>
+        
+   
+        {% if moderation.status == 'pending' %}
+            <div class="border-t border-dashed border-[#333] pt-6">
+                <h3 class="text-lg font-bold text-white mb-4 uppercase tracking-tight">Действия модератора</h3>
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                    <form hx-post="{% url 'moderator:approve_listing' product.id %}"
+                          hx-target="#moderator-content"
+                          hx-swap="innerHTML">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="w-full sm:w-auto bg-[#D2C4B3] hover:bg-white text-black px-6 py-3 text-sm font-medium uppercase tracking-wider transition-colors">
+                            Одобрить объявление
+                        </button>
+                    </form>
+                    <form hx-post="{% url 'moderator:reject_listing' product.id %}"
+                          hx-target="#moderator-content"
+                          hx-swap="innerHTML">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="w-full sm:w-auto border border-[#333] hover:border-white text-gray-400 hover:text-white px-6 py-3 text-sm font-medium uppercase tracking-wider transition-colors">
+                            Отклонить объявление
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <div class="border-t border-dashed border-[#333] pt-6">
+                <span class="px-4 py-2 text-sm font-medium uppercase tracking-wider
+                    {% if moderation.status == 'approved' %}bg-[#D2C4B3] text-black{% else %}border border-[#333] text-gray-400{% endif %}">
+                    Статус: {{ moderation.get_status_display }}
+                </span>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+
+<div id="imageModal" 
+     class="fixed inset-0 bg-black/90 z-50 hidden items-center justify-center p-4"
+     onclick="closeImageModal()">
+    <button onclick="closeImageModal()" 
+            class="absolute top-4 right-4 text-white hover:text-[#D2C4B3] transition-colors z-10">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+    </button>
+    <img id="modalImage" 
+         src="" 
+         alt="Просмотр изображения" 
+         class="max-w-full max-h-full object-contain"
+         onclick="event.stopPropagation()">
+</div>
+
+<script>
+    function openImageModal(imageUrl) {
+        const modal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        modalImage.src = imageUrl;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeImageModal() {
+        const modal = document.getElementById('imageModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+    }
+    
+  
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeImageModal();
+        }
+    });
+    
+   
+    (function() {
+        if (typeof convertLocalTimes === 'function') {
+            convertLocalTimes();
+        }
+    })();
+</script>

@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Опросы{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'survey/css/survey.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            {% block header_left %}
+            <a class="brand" href="{% url 'survey:dashboard' %}">Опросы</a>
+            {% endblock %}
+            <div class="topbar-user">
+                {% block back_link %}
+                    <a href="/">← На сайт</a>
+                {% endblock %}
+                {% if user.is_authenticated %}
+                    <span>{{ user.email }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    <main class="container">
+        {% if messages %}{% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<div id="notification-dropdown"
+     class="w-[calc(100vw-2rem)] sm:w-96 max-w-sm bg-[#1A1A1A] border border-[#262626] rounded-xl shadow-2xl overflow-hidden">
+
+    <div class="flex items-center justify-between px-4 py-3 border-b border-[#262626]">
+        <h3 class="text-sm font-semibold text-white">Уведомления</h3>
+        {% if notifications %}
+        <button type="button"
+                hx-post="{% url 'notifications:mark_all_read' %}"
+                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                hx-target="#notification-dropdown"
+                hx-swap="outerHTML"
+                hx-indicator="#mark-all-spinner"
+                class="text-xs text-[#D2C4B3] hover:text-white transition-colors cursor-pointer flex items-center gap-1">
+            <span>Прочитать все</span>
+            <svg id="mark-all-spinner" class="htmx-indicator w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+        </button>
+        {% endif %}
+    </div>
+
+    <div class="max-h-[60vh] sm:max-h-80 overflow-y-auto custom-scrollbar">
+        {% if notifications %}
+            {% for n in notifications %}
+            <div class="relative group {% if not n.is_read %}bg-[#1e1e1e]{% endif %}">
+                <div class="px-4 py-3 hover:bg-[#262626] transition-colors border-b border-[#1a1a1a] {% if n.link or not n.is_read %}cursor-pointer{% endif %}"
+                     {% if not n.is_read %}
+                     hx-post="{% url 'notifications:mark_read' n.pk %}"
+                     hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                     hx-target="#notification-dropdown"
+                     hx-swap="outerHTML"
+                     {% elif n.link %}
+                     onclick="window.location.href='{{ n.link|escapejs }}'"
+                     {% endif %}>
+
+                    <div class="flex items-start gap-3">
+
+                        <div class="shrink-0 mt-0.5">
+                            {% if n.notification_type == 'trade_offer' %}
+                                <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                                    <i data-lucide="repeat" class="w-4 h-4 text-amber-400"></i>
+                                </div>
+                            {% elif n.notification_type == 'promo' %}
+                                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                                    <i data-lucide="tag" class="w-4 h-4 text-emerald-400"></i>
+                                </div>
+                            {% elif n.notification_type == 'system' %}
+                                <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                                    <i data-lucide="settings" class="w-4 h-4 text-blue-400"></i>
+                                </div>
+                            {% else %}
+                                <div class="w-8 h-8 rounded-lg bg-[#D2C4B3]/10 flex items-center justify-center">
+                                    <i data-lucide="bell" class="w-4 h-4 text-[#D2C4B3]"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <p class="text-sm font-medium text-white truncate">{{ n.title }}</p>
+                                {% if not n.is_read %}
+                                    <span class="shrink-0 w-2 h-2 rounded-full bg-[#D2C4B3]"></span>
+                                {% endif %}
+                            </div>
+                            <p class="text-xs text-gray-400 mt-0.5 line-clamp-2">{{ n.message }}</p>
+                            <p class="text-[10px] text-gray-600 mt-1 font-mono">
+                                {{ n.time_ago }}
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="px-4 py-10 text-center">
+                <div class="w-12 h-12 rounded-full bg-[#262626] flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="bell-off" class="w-5 h-5 text-gray-600"></i>
+                </div>
+                <p class="text-sm text-gray-500">Нет уведомлений</p>
+            </div>
+        {% endif %}
+    </div>
+</div>

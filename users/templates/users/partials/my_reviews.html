@@ -1,0 +1,188 @@
+<div class="max-w-2xl mx-auto px-4 py-6">
+    <h1 class="text-2xl font-bold mb-6" style="color: white;">Мои отзывы</h1>
+    
+
+    <div class="flex border-b mb-6" style="border-color: #262626;">
+        <button id="tab-given" onclick="switchTab('given')" 
+                class="pb-3 px-4 text-sm font-semibold border-b-2 transition-colors"
+                style="color: #D2C4B3; border-color: #D2C4B3;">
+            Оставленные ({{ reviews_given|length }})
+        </button>
+        <button id="tab-received" onclick="switchTab('received')" 
+                class="pb-3 px-4 text-sm font-semibold border-b-2 transition-colors"
+                style="color: #666; border-color: transparent;">
+            Полученные ({{ reviews_received|length }})
+        </button>
+    </div>
+
+ 
+    <div id="reviews-given" class="space-y-4">
+        {% if reviews_given %}
+            {% for review in reviews_given %}
+            <div class="p-4 rounded-lg border border-dashed" style="background-color: #1A1A1A; border-color: #262626;">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="font-semibold text-sm" style="color: white;">
+                            Отзыв для {{ review.seller.first_name }} {{ review.seller.last_name }}
+                        </p>
+                        <p class="text-xs mt-1" style="color: #666;">Заказ #{{ review.order.order_code }}</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <svg class="w-4 h-4 text-[#D2C4B3]" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                            {% else %}
+                                <svg class="w-4 h-4 text-[#262626]" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                <p class="text-sm" style="color: #ccc;">{{ review.comment }}</p>
+                <p class="text-xs mt-3" style="color: #666;">{{ review.created_at|date:"d.m.Y" }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-12">
+                <p class="text-sm" style="color: #666;">Вы ещё не оставляли отзывов</p>
+            </div>
+        {% endif %}
+    </div>
+
+  
+    <div id="reviews-received" class="space-y-4 hidden">
+        {% if reviews_received %}
+            {% for review in reviews_received %}
+            <div class="p-4 rounded-lg border border-dashed" style="background-color: #1A1A1A; border-color: #262626;">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="font-semibold text-sm" style="color: white;">
+                            Отзыв от {{ review.reviewer.first_name }} {{ review.reviewer.last_name }}
+                        </p>
+                        <p class="text-xs mt-1" style="color: #666;">Заказ #{{ review.order.order_code }}</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <svg class="w-4 h-4 text-[#D2C4B3]" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                            {% else %}
+                                <svg class="w-4 h-4 text-[#262626]" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                <p class="text-sm" style="color: #ccc;">{{ review.comment }}</p>
+                <div class="flex items-center justify-between mt-3">
+                    <p class="text-xs" style="color: #666;">{{ review.created_at|date:"d.m.Y" }}</p>
+                    
+                    {% with pending_dispute=review.disputes.all|dictsortreversed:"created_at"|first %}
+                        {% if pending_dispute and pending_dispute.status == 'pending' %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold"
+                                  style="background-color: #262626; color: #999;">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                На рассмотрении
+                            </span>
+                        {% elif pending_dispute and pending_dispute.status == 'approved' %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold"
+                                  style="background-color: #1a2a28; color: #6ee7b7;">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                Обращение одобрено
+                            </span>
+                        {% elif pending_dispute and pending_dispute.status == 'rejected' %}
+                            <button onclick="openDisputeModal({{ review.id }})"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-dashed transition-all"
+                                    style="border-color: #ef4444; color: #ef4444; background: transparent;"
+                                    onmouseover="this.style.backgroundColor='#ef4444'; this.style.color='white';"
+                                    onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ef4444';">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                                </svg>
+                                Оспорить повторно
+                            </button>
+                        {% else %}
+                            <button onclick="openDisputeModal({{ review.id }})"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-dashed transition-all"
+                                    style="border-color: #ef4444; color: #ef4444; background: transparent;"
+                                    onmouseover="this.style.backgroundColor='#ef4444'; this.style.color='white';"
+                                    onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ef4444';">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                                </svg>
+                                Оспорить
+                            </button>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-12">
+                <p class="text-sm" style="color: #666;">Вам ещё не оставляли отзывов</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+
+<div id="dispute-modal-overlay" 
+     class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4"
+     style="background-color: rgba(0,0,0,0.8); backdrop-filter: blur(4px);"
+     onclick="if(event.target===this) closeDisputeModal()">
+    <div id="dispute-modal-content"></div>
+</div>
+
+<script>
+function switchTab(tab) {
+    const tabGiven = document.getElementById('tab-given');
+    const tabReceived = document.getElementById('tab-received');
+    const reviewsGiven = document.getElementById('reviews-given');
+    const reviewsReceived = document.getElementById('reviews-received');
+    
+    if (tab === 'given') {
+        tabGiven.style.color = '#D2C4B3';
+        tabGiven.style.borderColor = '#D2C4B3';
+        tabReceived.style.color = '#666';
+        tabReceived.style.borderColor = 'transparent';
+        reviewsGiven.classList.remove('hidden');
+        reviewsReceived.classList.add('hidden');
+    } else {
+        tabReceived.style.color = '#D2C4B3';
+        tabReceived.style.borderColor = '#D2C4B3';
+        tabGiven.style.color = '#666';
+        tabGiven.style.borderColor = 'transparent';
+        reviewsReceived.classList.remove('hidden');
+        reviewsGiven.classList.add('hidden');
+    }
+}
+
+function openDisputeModal(reviewId) {
+    var overlay = document.getElementById('dispute-modal-overlay');
+    overlay.classList.remove('hidden');
+    htmx.ajax('GET', '/users/reviews/dispute/modal/' + reviewId + '/', {target: '#dispute-modal-content', swap: 'innerHTML'});
+}
+
+function closeDisputeModal() {
+    document.getElementById('dispute-modal-overlay').classList.add('hidden');
+    document.getElementById('dispute-modal-content').innerHTML = '';
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        var modal = document.getElementById('dispute-modal-overlay');
+        if (modal && !modal.classList.contains('hidden')) {
+            closeDisputeModal();
+        }
+    }
+});
+</script>

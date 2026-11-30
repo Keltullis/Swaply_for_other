@@ -1,0 +1,28 @@
+{% extends 'survey/base.html' %}
+{% block title %}Опросы{% endblock %}
+{% block content %}
+<div class="actions">
+    <h1 style="margin:0; flex:1;">Опросы</h1>
+    <a class="btn" href="{% url 'survey:create_survey' %}">Создать опрос</a>
+</div>
+{% if surveys %}
+<ul class="survey-list">
+    {% for s in surveys %}
+    <li class="survey-item">
+        <div>
+            <div class="title">{{ s.title }}</div>
+            <div class="meta">{{ s.created_at|date:"d.m.Y" }} · {{ s.responses.count }} отв. ·
+                {% if s.is_active %}<span class="badge badge-on">активен</span>{% else %}<span class="badge badge-off">закрыт</span>{% endif %}
+            </div>
+        </div>
+        <div class="actions" style="margin:0;">
+            <a class="btn btn-secondary btn-sm" href="{% url 'survey:survey_detail' s.pk %}">Открыть</a>
+            <a class="btn btn-secondary btn-sm" href="{% url 'survey:edit_survey' s.pk %}">Редактировать</a>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="empty">Пока нет ни одного опроса. <a href="{% url 'survey:create_survey' %}">Создать первый</a>.</div>
+{% endif %}
+{% endblock %}

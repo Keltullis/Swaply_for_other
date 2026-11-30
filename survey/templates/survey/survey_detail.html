@@ -1,0 +1,44 @@
+{% extends 'survey/base.html' %}
+{% block title %}{{ survey.title }}{% endblock %}
+{% block content %}
+<div class="actions">
+    <h1 style="margin:0; flex:1;">{{ survey.title }}</h1>
+    <a class="btn btn-secondary btn-sm" href="{% url 'survey:edit_survey' survey.pk %}">Редактировать</a>
+    <a class="btn btn-secondary btn-sm" href="{% url 'survey:delete_survey' survey.pk %}">Удалить</a>
+</div>
+{% if survey.description %}<p class="muted">{{ survey.description }}</p>{% endif %}
+<div class="public-link">
+    <span class="muted">Ссылка для прохождения:</span>
+    <code id="public-url">{{ public_url }}</code>
+    <button type="button" class="btn btn-sm" id="copy-btn">Скопировать</button>
+</div>
+<div class="actions">
+    <a class="btn btn-secondary btn-sm" href="{% url 'survey:export_csv' survey.pk %}">Скачать CSV</a>
+    <a class="btn btn-secondary btn-sm" href="{% url 'survey:export_xlsx' survey.pk %}">Скачать XLSX</a>
+</div>
+<h2>Ответы ({{ rows|length }})</h2>
+{% if rows %}
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Дата</th>{% for q in questions %}<th>{{ q.text }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for row in rows %}
+            <tr><td>{{ row.response.created_at|date:"d.m.Y H:i" }}</td>{% for v in row.values %}<td>{{ v|default:"—" }}</td>{% endfor %}</tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty">Ответов пока нет. Отправьте ссылку выше людям.</div>
+{% endif %}
+<script>
+document.getElementById('copy-btn').addEventListener('click', function () {
+    var text = document.getElementById('public-url').textContent;
+    navigator.clipboard.writeText(text).then(function () {
+        var b = document.getElementById('copy-btn');
+        b.textContent = 'Скопировано';
+        setTimeout(function () { b.textContent = 'Скопировать'; }, 1500);
+    });
+});
+</script>
+{% endblock %}

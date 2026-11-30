@@ -1,0 +1,719 @@
+{% load static %}
+
+<main class="min-h-screen bg-[#0C0C0C] px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-6 md:mb-8">
+            <nav class="text-xs md:text-sm flex items-center gap-2">
+                <a href="{% url 'main:index' %}" 
+                   hx-get="{% url 'main:index' %}" 
+                   hx-target="#main-content" 
+                   hx-push-url="true"
+                   class="text-gray-500 hover:text-[#D2C4B3] transition-colors uppercase tracking-wider">Главная</a>
+                <span class="text-[#333]">/</span>
+                <a href="{% url 'main:catalog' product.category.slug %}" 
+                   hx-get="{% url 'main:catalog' product.category.slug %}" 
+                   hx-target="#main-content" 
+                   hx-push-url="true"
+                   class="text-gray-500 hover:text-[#D2C4B3] transition-colors uppercase tracking-wider">{{ product.category.name }}</a>
+                <span class="text-[#333]">/</span>
+                <span class="text-white uppercase tracking-wider truncate">{{ product.name }}</span>
+            </nav>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12">
+            <div class="space-y-3 md:space-y-4">
+                <div class="border border-dashed border-[#333] p-2 md:p-4 relative">
+                    <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+                    <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+                    <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+                    
+                    <div class="aspect-square overflow-hidden bg-[#1A1A1A]">
+                        {% if product.main_image %}
+                            <img src="{{ product.main_image.url }}" 
+                                 alt="{{ product.name }}" 
+                                 id="main-product-image"
+                                 class="w-full h-full object-contain">
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center">
+                                <svg class="w-16 h-16 md:w-24 md:h-24 text-[#333]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 md:gap-3">
+                    {% if product.main_image %}
+                    <div class="gallery-thumb border-2 border-solid border-[#D2C4B3] p-1 md:p-2 cursor-pointer transition-colors"
+                         onclick="changeMainImage('{{ product.main_image.url }}', this)">
+                        <div class="aspect-square overflow-hidden bg-[#1A1A1A]">
+                            <img src="{{ product.main_image.url }}" 
+                                 alt="{{ product.name }}" 
+                                 class="w-full h-full object-contain">
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% for image in product.images.all %}
+                    <div class="gallery-thumb border border-dashed border-[#333] p-1 md:p-2 cursor-pointer hover:border-[#D2C4B3] transition-colors"
+                         onclick="changeMainImage('{{ image.image.url }}', this)">
+                        <div class="aspect-square overflow-hidden bg-[#1A1A1A]">
+                            <img src="{{ image.image.url }}" 
+                                 alt="{{ product.name }}" 
+                                 class="w-full h-full object-contain">
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="space-y-4 md:space-y-6">
+                <div class="border border-dashed border-[#333] p-4 md:p-6 relative">
+                    <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+                    <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+                    <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+                    
+                    <h1 class="text-xl md:text-3xl font-bold text-white tracking-tight text-center">
+                        {{ product.name }}
+                    </h1>
+                </div>
+
+                {% if product.owner %}
+                <div class="border border-dashed border-[#333] p-4 md:p-6 relative">
+                    <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+                    <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+                    <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+                    
+                    <h3 class="text-[10px] md:text-xs font-bold text-[#D2C4B3] uppercase tracking-wider mb-3 md:mb-4">Владелец</h3>
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
+                        <a href="{% url 'users:public_profile' product.owner.id %}" class="flex items-center gap-3 md:gap-4 group">
+                            <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#262626] flex items-center justify-center overflow-hidden border-2 border-transparent group-hover:border-[#D2C4B3] transition-colors flex-shrink-0">
+                                {% if product.owner.profile.avatar %}
+                                    <img src="{{ product.owner.profile.avatar.url }}" 
+                                         alt="{{ product.owner.first_name }}" 
+                                         class="w-full h-full object-cover">
+                                {% else %}
+                                    <span class="text-[#D2C4B3] text-xs md:text-sm font-semibold">
+                                        {{ product.owner.first_name.0|upper }}{{ product.owner.last_name.0|upper }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="text-sm md:text-base text-white font-medium group-hover:text-[#D2C4B3] transition-colors">{{ product.owner.first_name }} {{ product.owner.last_name }}</p>
+                               
+                                <div class="flex items-center gap-2 mt-0.5 md:mt-1">
+                                    {% if product.owner.get_average_rating %}
+                                        <div class="flex items-center gap-0.5 md:gap-1">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= product.owner.get_average_rating %}
+                                                    <svg class="w-3 h-3 md:w-4 md:h-4 text-[#D2C4B3]" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                                    </svg>
+                                                {% else %}
+                                                    <svg class="w-3 h-3 md:w-4 md:h-4 text-[#333]" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                                    </svg>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="text-xs md:text-sm text-[#D2C4B3] ml-1">{{ product.owner.get_average_rating }}</span>
+                                        </div>
+                                        <span class="text-[10px] md:text-xs text-gray-500">({{ product.owner.get_reviews_count }})</span>
+                                    {% else %}
+                                        <span class="text-[10px] md:text-xs text-gray-500">Нет отзывов</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                        
+                        {% if product.owner.get_reviews_count > 0 %}
+                        <button onclick="openSellerReviews({{ product.owner.id }})"
+                                class="text-xs sm:text-sm font-medium text-[#D2C4B3] hover:text-black hover:bg-[#D2C4B3] transition-colors border border-solid border-[#D2C4B3] px-4 py-2.5 rounded flex items-center justify-center w-full sm:w-auto mt-2 sm:mt-0">
+                            Отзывы
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if show_size and product.product_sizes.all %}
+                <div class="border border-dashed border-[#333] p-4 md:p-6 relative">
+                    <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+                    <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+                    <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+                    
+                    <h3 class="text-[10px] md:text-xs font-bold text-[#D2C4B3] uppercase tracking-wider mb-3 md:mb-4">Размер</h3>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 md:gap-3">
+                        {% for product_size in product.product_sizes.all %}
+                        <div class="size-option">
+                            <input type="radio" 
+                                   name="size" 
+                                   class="size-radio hidden"
+                                   id="size-{{ product_size.id }}"
+                                   value="{{ product_size.id }}"
+                                   data-size="{% if product_size.size %}{{ product_size.size.name }}{% else %}{{ product_size.custom_size }}{% endif %}"
+                                   {% if product_size.stock == 0 %}disabled{% endif %}
+                                   {% if forloop.first and product_size.stock > 0 %}checked{% endif %}>
+                            <label for="size-{{ product_size.id }}"
+                                   class="block border border-[#333] py-2 px-2 md:py-3 md:px-4 text-xs md:text-sm font-medium text-center cursor-pointer text-gray-400 hover:border-[#D2C4B3] hover:text-white transition-colors {% if product_size.stock == 0 %}opacity-30 cursor-not-allowed{% endif %}">
+                                {% if product_size.size %}{{ product_size.size.name }}{% else %}{{ product_size.custom_size }}{% endif %}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="space-y-2 md:space-y-3">
+                    {% if user.is_authenticated and user == product.owner %}
+                        <div class="w-full border border-dashed border-[#333] text-gray-500 py-3 md:py-4 px-6 text-xs md:text-sm uppercase tracking-wider text-center">
+                            Это ваш товар
+                        </div>
+                    {% else %}
+                        <button id="add-to-cart-btn" 
+                                class="w-full bg-[#D2C4B3] text-black font-medium py-3 md:py-4 px-4 md:px-6 text-xs md:text-sm uppercase tracking-wider hover:bg-white transition-colors flex items-center justify-between group"
+                                onclick="addToCart()"
+                                {% if show_size and not product.product_sizes.all %}disabled{% endif %}>
+                            <span>Добавить в корзину</span>
+                            <svg class="w-3 h-3 md:w-4 md:h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                            </svg>
+                        </button>
+                        
+                        <button id="add-to-wishlist-btn"
+                                class="w-full border border-[#333] text-white py-3 md:py-4 px-4 md:px-6 text-xs md:text-sm uppercase tracking-wider hover:border-[#D2C4B3] hover:bg-[#D2C4B3] hover:text-black transition-colors"
+                                onclick="addToWishlist()">
+                            Добавить в избранное
+                        </button>
+                        
+                        <button onclick="contactOwner()"
+                                class="w-full border border-[#333] text-white py-3 md:py-4 px-4 md:px-6 text-xs md:text-sm uppercase tracking-wider hover:border-[#D2C4B3] hover:bg-[#D2C4B3] hover:text-black transition-colors">
+                            Связаться с владельцем
+                        </button>
+                    {% endif %}
+                </div>
+
+                <div class="border border-dashed border-[#333] p-4 md:p-6 relative">
+                    <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+                    <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+                    <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+                    
+                    <h3 class="text-[10px] md:text-xs font-bold text-[#D2C4B3] uppercase tracking-wider mb-3 md:mb-4">Описание</h3>
+                    <div class="text-gray-400 text-xs md:text-sm leading-relaxed">
+                        {{ product.description|linebreaks }}
+                    </div>
+                    <p class="text-gray-600 text-[10px] md:text-xs mt-3 md:mt-4 uppercase tracking-wider">Создано: {{ product.created_at|date:"d.m.Y" }}</p>
+                </div>
+
+                <div class="border border-dashed border-[#333] p-4 md:p-6 relative">
+                    <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+                    <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+                    <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+                    
+                    <h3 class="text-[10px] md:text-xs font-bold text-[#D2C4B3] uppercase tracking-wider mb-3 md:mb-4">Информация</h3>
+                    <div class="space-y-1.5 md:space-y-2 text-xs md:text-sm text-gray-400">
+                        {% if product.color %}
+                        <p class="flex justify-between">
+                            <span class="text-gray-600">Цвет:</span>
+                            <span class="text-white">{{ product.color }}</span>
+                        </p>
+                        {% endif %}
+                        {% if product.condition %}
+                        <p class="flex justify-between">
+                            <span class="text-gray-600">Состояние:</span>
+                            <span class="text-white">{{ product.get_condition_display }}</span>
+                        </p>
+                        {% endif %}
+                        {% if product.material %}
+                        <p class="flex justify-between">
+                            <span class="text-gray-600">Материал:</span>
+                            <span class="text-white">{{ product.material }}</span>
+                        </p>
+                        {% endif %}
+                        {% if product.brand %}
+                        <p class="flex justify-between">
+                            <span class="text-gray-600">Бренд:</span>
+                            <span class="text-white">{{ product.brand }}</span>
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if related_products %}
+        <div class="mt-10 md:mt-16 pt-8 md:pt-16 border-t border-dashed border-[#333]">
+            <h2 class="text-lg md:text-xl font-bold text-white uppercase tracking-tight mb-4 md:mb-8">Вам может подойти</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+                {% for related_product in related_products %}
+                <a href="{% url 'main:product_detail' related_product.slug %}" class="group block">
+                    <div class="border border-dashed border-[#333] p-2 md:p-4 hover:border-[#D2C4B3] transition-colors duration-300 relative">
+                        <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                        <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                        <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                        <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                        
+                        <div class="aspect-square overflow-hidden bg-[#1A1A1A] mb-2 md:mb-4">
+                            {% if related_product.main_image %}
+                                <img src="{{ related_product.main_image.url }}" 
+                                     alt="{{ related_product.name }}" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            {% else %}
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <svg class="w-8 h-8 md:w-12 md:h-12 text-[#333]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <h3 class="text-white text-xs md:text-sm font-medium tracking-wider group-hover:text-[#D2C4B3] transition-colors line-clamp-2 leading-tight">
+                            {{ related_product.name }}
+                        </h3>
+                        {% if related_product.color %}
+                        <p class="text-gray-600 text-[10px] md:text-xs uppercase tracking-wider mt-1 truncate">{{ related_product.color }}</p>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</main>
+
+<div id="seller-reviews-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div id="seller-reviews-content" class="bg-[#1A1A1A] rounded-lg max-w-lg w-full max-h-[80vh] overflow-y-auto border border-dashed border-[#262626]">
+    </div>
+</div>
+
+<div id="cart-block-modal" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
+    <div class="bg-[#1A1A1A] rounded-lg max-w-md w-full border border-dashed border-[#262626] p-6 md:p-8 text-center" onclick="event.stopPropagation()">
+        <div class="w-12 h-12 md:w-16 md:h-16 mx-auto rounded-full bg-[#262626] flex items-center justify-center mb-4 md:mb-6">
+            <svg class="w-6 h-6 md:w-8 md:h-8 text-[#D2C4B3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+            </svg>
+        </div>
+        <h3 id="cart-block-title" class="text-lg md:text-xl font-bold text-white mb-2 md:mb-3 font-serif"></h3>
+        <p id="cart-block-message" class="text-gray-400 text-xs md:text-sm mb-4"></p>
+        <div id="cart-block-timer" class="hidden mb-4 md:mb-6">
+            <div class="bg-[#0C0C0C] rounded-lg p-3 md:p-4 border border-dashed border-[#262626]">
+                <p class="text-[10px] md:text-xs text-gray-500 uppercase tracking-wider mb-1 md:mb-2">Осталось до разблокировки</p>
+                <p id="cart-block-countdown" class="text-xl md:text-2xl font-bold text-[#D2C4B3] font-mono"></p>
+            </div>
+        </div>
+        <button onclick="closeCartBlockModal()" 
+                class="w-full bg-[#D2C4B3] text-black py-2.5 md:py-3 px-4 md:px-6 text-xs md:text-sm font-semibold uppercase rounded-lg hover:bg-[#c1b2a0] transition-colors">
+            Понятно
+        </button>
+    </div>
+</div>
+
+<style>
+    .size-radio:checked + label {
+        background-color: #D2C4B3 !important;
+        color: black !important;
+        border-color: #D2C4B3 !important;
+    }
+</style>
+
+<script>
+    let selectedSize = null;
+    let selectedSizeId = null;
+    let countdownInterval = null;
+
+    const requiresSize = {{ show_size|yesno:"true,false" }};
+
+    function changeMainImage(url, element) {
+        const mainImg = document.getElementById('main-product-image');
+        if (mainImg) {
+            mainImg.src = url;
+        }
+
+        const thumbs = document.querySelectorAll('.gallery-thumb');
+        thumbs.forEach(t => {
+            t.classList.remove('border-2', 'border-solid', 'border-[#D2C4B3]');
+            t.classList.add('border', 'border-dashed', 'border-[#333]');
+        });
+
+        if (element) {
+            element.classList.remove('border', 'border-dashed', 'border-[#333]');
+            element.classList.add('border-2', 'border-solid', 'border-[#D2C4B3]');
+        }
+    }
+
+    function updateSelectedSize() {
+        const sizeRadios = document.querySelectorAll('.size-radio');
+        const checkedRadio = Array.from(sizeRadios).find(radio => radio.checked && !radio.disabled);
+        if (checkedRadio) {
+            selectedSize = checkedRadio.dataset.size;
+            selectedSizeId = checkedRadio.value;
+        } else {
+            selectedSize = null;
+            selectedSizeId = null;
+        }
+    }
+
+    function showCartBlockModal(title, message, cooldownSeconds) {
+        const modal = document.getElementById('cart-block-modal');
+        if (!modal) return;
+        
+        document.getElementById('cart-block-title').textContent = title;
+        document.getElementById('cart-block-message').textContent = message;
+        
+        const timerBlock = document.getElementById('cart-block-timer');
+        
+        if (cooldownSeconds && cooldownSeconds > 0) {
+            timerBlock.classList.remove('hidden');
+            startCountdown(cooldownSeconds);
+        } else {
+            timerBlock.classList.add('hidden');
+        }
+        
+        modal.classList.remove('hidden');
+    }
+
+    function closeCartBlockModal() {
+        const modal = document.getElementById('cart-block-modal');
+        if (modal) modal.classList.add('hidden');
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const cartBlockModal = document.getElementById('cart-block-modal');
+        if (cartBlockModal) {
+            cartBlockModal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeCartBlockModal();
+                }
+            });
+        }
+    });
+
+    function startCountdown(seconds) {
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+        }
+        
+        let remaining = seconds;
+        updateCountdownDisplay(remaining);
+        
+        countdownInterval = setInterval(function() {
+            remaining--;
+            if (remaining <= 0) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                closeCartBlockModal();
+                return;
+            }
+            updateCountdownDisplay(remaining);
+        }, 1000);
+    }
+
+    function updateCountdownDisplay(totalSeconds) {
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const secs = totalSeconds % 60;
+        
+        let display = '';
+        if (days > 0) {
+            display += days + 'д ';
+        }
+        display += String(hours).padStart(2, '0') + ':' + 
+                   String(minutes).padStart(2, '0') + ':' + 
+                   String(secs).padStart(2, '0');
+        
+        const countdownEl = document.getElementById('cart-block-countdown');
+        if (countdownEl) countdownEl.textContent = display;
+    }
+
+    function addToCart() {
+        const productSlug = '{{ product.slug }}';
+        
+        if (requiresSize) {
+            updateSelectedSize();
+            if (!selectedSizeId) {
+                showNotification('Выберите размер');
+                return;
+            }
+        }
+
+        {% if not user.is_authenticated %}
+            showNotification('Пожалуйста, войдите в систему');
+            setTimeout(function() {
+                window.location.href = '{% url "users:login" %}';
+            }, 1500);
+            return;
+        {% endif %}
+
+        const btn = document.getElementById('add-to-cart-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+        }
+
+        let formData = new FormData();
+        if (requiresSize && selectedSizeId) {
+            formData.append('size_id', selectedSizeId);
+        }
+        formData.append('quantity', '1');
+
+        fetch(`{% url 'cart:add_to_cart' 'PLACEHOLDER' %}`.replace('PLACEHOLDER', productSlug), {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(function(response) {
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return response.json().then(function(data) {
+                    return { ok: response.ok, status: response.status, data: data };
+                });
+            } else {
+                return response.text().then(function(text) {
+                    return { ok: false, status: response.status, data: { error: 'Неожиданный ответ сервера' } };
+                });
+            }
+        })
+        .then(function(result) {
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+            }
+
+            if (!result || !result.ok) {
+                const errorData = result?.data || {};
+                
+                if (result?.status === 403 && errorData.blocked) {
+                    if (errorData.cooldown_seconds) {
+                        showCartBlockModal(
+                            'Обмен уже совершён',
+                            errorData.error || 'У вас уже есть активная сделка на этот товар',
+                            errorData.cooldown_seconds
+                        );
+                    } else {
+                        showCartBlockModal(
+                            'Активная сделка',
+                            errorData.error || 'У вас уже есть активная сделка на этот товар',
+                            null
+                        );
+                    }
+                } else if (errorData.cart_full) {
+                    showCartBlockModal(
+                        'Корзина заполнена',
+                        errorData.error || 'В корзине может быть только одна вещь',
+                        null
+                    );
+                } else {
+                    showNotification(errorData.error || 'Не удалось добавить товар в корзину');
+                }
+                return;
+            }
+
+            const data = result.data;
+            if (data.total_items !== undefined) {
+                updateHeaderCartCount(data.total_items);
+            }
+            showNotification(data.message || 'Добавлено в корзину');
+            
+            if (typeof htmx !== 'undefined') {
+                htmx.ajax('GET', '{% url "cart:cart_modal" %}', {
+                    target: '#cart-container',
+                    swap: 'innerHTML'
+                });
+            }
+        })
+        .catch(function(error) {
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+            }
+            console.error('Cart error:', error);
+            showNotification('Произошла ошибка. Попробуйте позже.');
+        });
+    }
+    
+    function updateHeaderCartCount(total) {
+        const cartCounters = document.querySelectorAll('[data-cart-count], .cart-count, #cart-count, [data-cart-badge]');
+        cartCounters.forEach(function(counter) {
+            if (counter) {
+                counter.textContent = total;
+                if (total > 0) {
+                    counter.classList.remove('hidden');
+                } else {
+                    counter.classList.add('hidden');
+                }
+            }
+        });
+        
+        window.dispatchEvent(new CustomEvent('cart-updated', { detail: { total: total } }));
+    }
+    
+    function addToWishlist() {
+        const productSlug = '{{ product.slug }}';
+        const btn = document.getElementById('add-to-wishlist-btn');
+        
+        {% if user.is_authenticated %}
+            fetch(`{% url 'users:add_to_wishlist' 'PLACEHOLDER' %}`.replace('PLACEHOLDER', productSlug), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message);
+                    btn.textContent = 'В избранном';
+                    btn.classList.add('bg-[#D2C4B3]', 'text-black', 'border-[#D2C4B3]');
+                    btn.classList.remove('border-[#333]', 'text-white');
+                    btn.disabled = true;
+                } else {
+                    showNotification(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Ошибка при добавлении в избранное');
+            });
+        {% else %}
+            showNotification('Пожалуйста, войдите в систему');
+            setTimeout(() => {
+                window.location.href = '{% url "users:login" %}';
+            }, 1500);
+        {% endif %}
+    }
+
+    function contactOwner() {
+        {% if user.is_authenticated %}
+            window.location.href = "{% url 'chats:start_chat_with_owner' product.slug %}";
+        {% else %}
+            showNotification('Пожалуйста, войдите в систему');
+            setTimeout(() => {
+                window.location.href = '{% url "users:login" %}';
+            }, 1500);
+        {% endif %}
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-20 right-4 bg-[#D2C4B3] text-black px-6 py-3 z-50 transform translate-x-full transition-transform duration-300 text-sm font-medium uppercase tracking-wider';
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        setTimeout(() => {
+            notification.style.transform = 'translateX(0)';
+        }, 10);
+        setTimeout(() => {
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                notification.remove();
+            }, 300);
+        }, 3000);
+    }
+
+    function initializeSizeRadios() {
+        if (!requiresSize) {
+            return;
+        }
+        
+        const sizeRadios = document.querySelectorAll('.size-radio');
+        const addToCartBtn = document.getElementById('add-to-cart-btn');
+
+        if (sizeRadios.length === 0) {
+            if (addToCartBtn) {
+                addToCartBtn.disabled = true;
+                addToCartBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            return;
+        }
+
+        const availableRadios = Array.from(sizeRadios).filter(radio => !radio.disabled);
+
+        if (availableRadios.length === 0) {
+            if (addToCartBtn) {
+                addToCartBtn.disabled = true;
+                addToCartBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            return;
+        }
+
+        let checkedRadio = Array.from(sizeRadios).find(radio => radio.checked && !radio.disabled);
+        if (!checkedRadio && availableRadios.length > 0) {
+            availableRadios[0].checked = true;
+        }
+
+        updateSelectedSize();
+
+        sizeRadios.forEach(radio => {
+            radio.addEventListener('change', function(e) {
+                if (this.disabled) return;
+                updateSelectedSize();
+                if (addToCartBtn) {
+                    addToCartBtn.disabled = false;
+                    addToCartBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            });
+        });
+    }
+
+    function openSellerReviews(sellerId) {
+        const modal = document.getElementById('seller-reviews-modal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        
+        if (typeof htmx !== 'undefined') {
+            htmx.ajax('GET', '/users/seller-reviews/' + sellerId + '/', {
+                target: '#seller-reviews-content',
+                swap: 'innerHTML'
+            });
+        }
+    }
+    
+    function closeSellerReviews() {
+        const modal = document.getElementById('seller-reviews-modal');
+        if (modal) modal.classList.add('hidden');
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const sellerModal = document.getElementById('seller-reviews-modal');
+        if (sellerModal) {
+            sellerModal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeSellerReviews();
+                }
+            });
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', initializeSizeRadios);
+    document.addEventListener('htmx:afterSwap', initializeSizeRadios);
+</script>

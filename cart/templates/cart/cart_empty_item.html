@@ -1,0 +1,33 @@
+
+<div style="display: none;" data-removed-item="{{ item_id }}"></div>
+
+<script>
+   
+    htmx.ajax('GET', '{% url "cart:cart_count" %}', {
+        target: '#cart-count',
+        swap: 'none',
+        onLoad: function(response) {
+            const data = JSON.parse(response);
+            document.getElementById('cart-count').textContent = data.total_items;
+            
+           
+            const headerBadge = document.querySelector('header #cart-badge');
+            if (headerBadge) {
+                if (data.total_items > 0) {
+                    headerBadge.textContent = data.total_items;
+                    headerBadge.classList.remove('hidden');
+                } else {
+                    headerBadge.classList.add('hidden');
+                }
+            }
+            
+           
+            if (data.total_items === 0) {
+                htmx.ajax('GET', '{% url "cart:cart_modal" %}', {
+                    target: '#cart-container',
+                    swap: 'innerHTML'
+                });
+            }
+        }
+    });
+</script>

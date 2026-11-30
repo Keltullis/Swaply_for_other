@@ -1,0 +1,7 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Чат с {% if other_user.first_name and other_user.last_name %}{{ other_user.first_name }} {{ other_user.last_name }}{% else %}{{ other_user.email }}{% endif %} - Swaply{% endblock %}
+
+{% block content %}
+{% include 'chats/chat_detail_content.html' %}
+{% endblock %}

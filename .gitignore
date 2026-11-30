@@ -1,0 +1,26 @@
+
+venv/
+.venv/
+
+
+__pycache__/
+*.pyc
+
+
+.env
+.env.*
+!.env.example
+
+# Database
+*.sqlite3
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

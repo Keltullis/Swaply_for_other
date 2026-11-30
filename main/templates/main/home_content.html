@@ -1,0 +1,1138 @@
+{% load static %}
+
+<div id="loading-screen" class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0A0A0A] transition-all duration-700">
+    <div class="flex flex-col items-center gap-8">
+        <div class="relative">
+            <div class="absolute inset-0 w-32 h-32 border-2 border-dashed border-[#D2C4B3] rounded-full animate-spin-slow"></div>
+            <div class="absolute inset-2 w-28 h-28 border border-[#333] rounded-full animate-pulse-ring"></div>
+            <div class="w-32 h-32 flex items-center justify-center">
+                <svg class="w-16 h-16 text-[#D2C4B3] animate-bounce-slow" viewBox="0 0 100 100" fill="currentColor">
+                    <path d="M50 0 L60 35 L95 35 L65 55 L75 90 L50 70 L25 90 L35 55 L5 35 L40 35 Z" />
+                </svg>
+            </div>
+        </div>
+        
+        <div class="flex flex-col items-center gap-3">
+            <h1 class="text-4xl font-bold tracking-wider text-white animate-fade-in-up-loader">
+                <span class="inline-block animate-letter" style="animation-delay: 0.1s">О</span>
+                <span class="inline-block animate-letter" style="animation-delay: 0.15s">Б</span>
+                <span class="inline-block animate-letter" style="animation-delay: 0.2s">М</span>
+                <span class="inline-block animate-letter" style="animation-delay: 0.25s">Е</span>
+                <span class="inline-block animate-letter" style="animation-delay: 0.3s">Н</span>
+                <span class="inline-block animate-letter" style="animation-delay: 0.35s">Я</span>
+                <span class="inline-block animate-letter" style="animation-delay: 0.4s">Й</span>
+                <span class="inline-block animate-letter" style="animation-delay: 0.45s">-</span>
+                <span class="inline-block animate-letter" style="animation-delay: 0.5s">К</span>
+                <span class="inline-block animate-letter" style="animation-delay: 0.55s">А</span>
+            </h1>
+            <p class="text-gray-500 text-sm font-mono uppercase tracking-widest animate-fade-in-delay-loader">
+                Обмен вещами
+            </p>
+        </div>
+        
+        <div class="w-48 h-1 bg-[#1A1A1A] rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-[#D2C4B3] via-white to-[#D2C4B3] rounded-full animate-loading-bar"></div>
+        </div>
+        
+        <div class="flex gap-2">
+            <div class="w-2 h-2 bg-[#D2C4B3] rounded-full animate-bounce-dot" style="animation-delay: 0s"></div>
+            <div class="w-2 h-2 bg-[#D2C4B3] rounded-full animate-bounce-dot" style="animation-delay: 0.1s"></div>
+            <div class="w-2 h-2 bg-[#D2C4B3] rounded-full animate-bounce-dot" style="animation-delay: 0.2s"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    @keyframes pulse-ring {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 1; }
+    }
+    
+    @keyframes bounce-slow {
+        0%, 100% { transform: scale(1) rotate(0deg); }
+        50% { transform: scale(1.1) rotate(10deg); }
+    }
+    
+    @keyframes fade-in-up-loader {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes letter-pop {
+        0% { opacity: 0; transform: translateY(20px) scale(0.5); }
+        50% { transform: translateY(-5px) scale(1.1); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    
+    @keyframes loading-bar {
+        0% { width: 0%; transform: translateX(-100%); }
+        50% { width: 100%; transform: translateX(0); }
+        100% { width: 100%; transform: translateX(100%); }
+    }
+    
+    @keyframes bounce-dot {
+        0%, 80%, 100% { transform: translateY(0); }
+        40% { transform: translateY(-8px); }
+    }
+    
+    @keyframes fade-in-delay-loader {
+        0% { opacity: 0; }
+        100% { opacity: 1; }
+    }
+    
+    .animate-spin-slow {
+        animation: spin-slow 3s linear infinite;
+    }
+    
+    .animate-pulse-ring {
+        animation: pulse-ring 2s ease-in-out infinite;
+    }
+    
+    .animate-bounce-slow {
+        animation: bounce-slow 2s ease-in-out infinite;
+    }
+    
+    .animate-fade-in-up-loader {
+        animation: fade-in-up-loader 0.6s ease-out forwards;
+    }
+    
+    .animate-letter {
+        opacity: 0;
+        animation: letter-pop 0.5s ease-out forwards;
+    }
+    
+    .animate-loading-bar {
+        animation: loading-bar 1.5s ease-in-out infinite;
+    }
+    
+    .animate-bounce-dot {
+        animation: bounce-dot 1.2s ease-in-out infinite;
+    }
+    
+    .animate-fade-in-delay-loader {
+        opacity: 0;
+        animation: fade-in-delay-loader 0.5s ease-out 0.5s forwards;
+    }
+    
+    .loading-hidden {
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transform: scale(1.1) !important;
+    }
+</style>
+
+<script>
+    (function() {
+        const loadingScreen = document.getElementById('loading-screen');
+        if (loadingScreen) {
+            const minDisplayTime = 1500;
+            const startTime = Date.now();
+            
+            function hideLoader() {
+                const elapsed = Date.now() - startTime;
+                const remaining = Math.max(0, minDisplayTime - elapsed);
+                
+                setTimeout(function() {
+                    loadingScreen.classList.add('loading-hidden');
+                    setTimeout(function() {
+                        loadingScreen.style.display = 'none';
+                    }, 700);
+                }, remaining);
+            }
+            
+            if (document.readyState === 'complete') {
+                hideLoader();
+            } else {
+                window.addEventListener('load', hideLoader);
+            }
+        }
+    })();
+</script>
+
+<div class="container mx-auto px-4 md:px-8 pt-6 md:pt-8">
+    
+    <div class="relative w-full mb-28 sm:mb-24 animate-fade-in-up">
+        <div class="rounded-t-3xl overflow-hidden h-[300px] sm:h-[400px] md:h-[500px] lg:h-[600px] w-full relative z-0">
+            <img src="{% static 'img/main.png' %}" alt="Студенческий обмен вещами" class="w-full h-full object-cover animate-scale-in">
+        </div>
+        
+        <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 z-20 animate-bounce-in flex flex-col sm:flex-row gap-3">
+            <a href="{% url 'main:catalog_all' %}" class="flex items-center justify-center gap-2 bg-[#1A1A1A] text-white px-6 sm:px-8 py-4 rounded-2xl border border-[#333] hover:bg-black transition-all shadow-xl whitespace-nowrap">
+                <span class="text-sm font-medium">Начать обмен</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </a>
+            <a href="{% url 'users:create_listing' %}" class="flex items-center justify-center gap-2 bg-[#D2C4B3] text-black px-6 sm:px-8 py-4 rounded-2xl hover:bg-[#c1b2a0] transition-all shadow-xl whitespace-nowrap">
+                <span class="text-sm font-medium">Создать объявление</span>
+                <i data-lucide="plus" class="w-4 h-4"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 border border-dashed border-[#262626] animate-stagger-section">
+        <div class="p-6 sm:p-8 md:p-12 lg:border-r border-b lg:border-b-0 border-dashed border-[#262626] flex flex-col justify-center">
+            <div class="flex flex-wrap gap-2 sm:gap-4 mb-8 md:mb-12 animate-stagger-children">
+                <button class="px-4 sm:px-6 py-2 rounded-full border border-[#262626] text-xs font-mono uppercase hover:bg-[#1A1A1A] transition-all duration-300">Все</button>
+                <button class="px-4 sm:px-6 py-2 rounded-full border border-[#262626] text-xs font-mono uppercase hover:bg-[#1A1A1A] transition-all duration-300">Одежда</button>
+                <button class="px-4 sm:px-6 py-2 rounded-full border border-[#262626] text-xs font-mono uppercase hover:bg-[#1A1A1A] transition-all duration-300">Электроника</button>
+                <button class="px-4 sm:px-6 py-2 rounded-full border border-[#262626] text-xs font-mono uppercase hover:bg-[#1A1A1A] transition-all duration-300">Хобби</button>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 md:mb-6 leading-tight animate-text-reveal">ОБМЕНИВАЙ ВЕЩИ С ВЫГОДОЙ ДЛЯ СТУДЕНТОВ</h1>
+            <p class="text-gray-400 max-w-md text-sm leading-relaxed animate-fade-in-delay">
+                Обменяй-ка - это платформа для обмена вещами между студентами. Меняй ненужные вещи на нужные, экономь деньги и помогай окружающей среде.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-2 animate-stagger-grid">
+            <div class="p-6 sm:p-8 md:p-12 border-r border-b border-dashed border-[#262626] flex flex-col justify-center animate-delay-100">
+                <h3 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 animate-count-up" data-target="50">50 +</h3>
+                <p class="text-xs text-gray-500">Активных обменов</p>
+            </div>
+            <div class="p-6 sm:p-8 md:p-12 border-b border-dashed border-[#262626] flex flex-col justify-center animate-delay-200">
+                <h3 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 animate-count-up" data-target="20">20 +</h3>
+                <p class="text-xs text-gray-500">Новых предложений ежедневно</p>
+            </div>
+            <div class="p-6 sm:p-8 md:p-12 border-r border-dashed border-[#262626] flex flex-col justify-center animate-delay-300">
+                <h3 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">30%</h3>
+                <p class="text-xs text-gray-500">Экономия на одежде</p>
+            </div>
+            <div class="p-6 sm:p-8 md:p-12 flex flex-col justify-center animate-delay-400">
+                <h3 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">95%</h3>
+                <p class="text-xs text-gray-500">Довольных студентов</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-16 md:mt-24 mb-16 md:mb-24 border border-dashed border-[#262626] rounded-3xl p-6 sm:p-8 md:p-12 relative overflow-hidden bg-[#0A0A0A]">
+        
+        <div class="text-center mb-8">
+            <div class="inline-block bg-[#D2C4B3]/10 backdrop-blur-sm px-4 py-2 rounded-full border border-[#D2C4B3]/30 mb-3">
+                <span class="text-[#D2C4B3] text-sm font-mono uppercase">Экологический обмен</span>
+            </div>
+            <h2 class="text-3xl md:text-4xl font-bold text-white italic">Экологический вклад растет рекордными темпами</h2>
+            <p class="text-gray-400 text-sm mt-2">Динамика экологического вклада Обменяй-ка в реальном времени</p>
+        </div>
+
+        <div class="mb-16">
+            <div class="mb-4">
+                <h3 class="text-[#D2C4B3] text-lg font-bold">Сэкономлено ресурсов</h3>
+                <p class="text-gray-500 text-xs font-mono">Данные Обменяй-ка / EcoStat. Обновляются в реальном времени</p>
+                <p class="text-gray-600 text-xs mt-1">* Относительно целевых показателей (вода: 2 млн л., деревья: 100 шт., нефть: 500 л., CO₂: 50 тыс. кг., энергия: 100 тыс. кВт.)</p>
+            </div>
+
+            <svg id="resources-svg" viewBox="0 0 700 350" class="w-full" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+                <defs>
+                    <linearGradient id="gradWater"  x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2196F3"/><stop offset="100%" stop-color="#1a3a4a"/></linearGradient>
+                    <linearGradient id="gradTrees"  x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4CAF50"/><stop offset="100%" stop-color="#1a3a2a"/></linearGradient>
+                    <linearGradient id="gradOil"    x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#795548"/><stop offset="100%" stop-color="#2a2015"/></linearGradient>
+                    <linearGradient id="gradCO2"    x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F44336"/><stop offset="100%" stop-color="#3a1a1a"/></linearGradient>
+                    <linearGradient id="gradEnergy" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFC107"/><stop offset="100%" stop-color="#3a3015"/></linearGradient>
+                </defs>
+
+                <line x1="40" y1="40"  x2="680" y2="40"  stroke="#1e1e1e" stroke-width="1"/>
+                <line x1="40" y1="100" x2="680" y2="100" stroke="#1e1e1e" stroke-width="1"/>
+                <line x1="40" y1="160" x2="680" y2="160" stroke="#1e1e1e" stroke-width="1"/>
+                <line x1="40" y1="220" x2="680" y2="220" stroke="#1e1e1e" stroke-width="1"/>
+                <line x1="40" y1="280" x2="680" y2="280" stroke="#333" stroke-width="1"/>
+
+                <g id="bar-rects"></g>
+                <g id="bar-labels"></g>
+
+                <text x="100" y="305" text-anchor="middle" fill="#888" font-size="11" font-family="monospace">Вода</text>
+                <text x="220" y="305" text-anchor="middle" fill="#888" font-size="11" font-family="monospace">Деревья</text>
+                <text x="340" y="305" text-anchor="middle" fill="#888" font-size="11" font-family="monospace">Нефть</text>
+                <text x="460" y="305" text-anchor="middle" fill="#888" font-size="11" font-family="monospace">CO₂</text>
+                <text x="580" y="305" text-anchor="middle" fill="#888" font-size="11" font-family="monospace">Энергия</text>
+
+                <text x="100" y="325" text-anchor="middle" fill="#2196F3" font-size="11" font-weight="bold" font-family="monospace" id="sv-water">—</text>
+                <text x="220" y="325" text-anchor="middle" fill="#4CAF50" font-size="11" font-weight="bold" font-family="monospace" id="sv-trees">—</text>
+                <text x="340" y="325" text-anchor="middle" fill="#795548" font-size="11" font-weight="bold" font-family="monospace" id="sv-oil">—</text>
+                <text x="460" y="325" text-anchor="middle" fill="#F44336" font-size="11" font-weight="bold" font-family="monospace" id="sv-co2">—</text>
+                <text x="580" y="325" text-anchor="middle" fill="#FFC107" font-size="11" font-weight="bold" font-family="monospace" id="sv-energy">—</text>
+            </svg>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <div class="bg-[#0C0C0C] rounded-xl border border-[#262626] p-6">
+                <div class="mb-6">
+                    <h3 class="text-[#D2C4B3] text-lg font-bold">Сэкономлено денег, руб.</h3>
+                    <p class="text-gray-500 text-xs font-mono">Экономия по месяцам текущего года (январь — декабрь)</p>
+                </div>
+                
+                <div class="relative w-full" style="padding-bottom: 0;">
+                    <svg id="savings-svg" viewBox="0 0 620 230" preserveAspectRatio="xMidYMid meet" class="w-full" style="overflow: visible;">
+                        <defs>
+                            <linearGradient id="savingsGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#E8D5A3;stop-opacity:0.25" />
+                                <stop offset="100%" style="stop-color:#E8D5A3;stop-opacity:0" />
+                            </linearGradient>
+                        </defs>
+                        
+                        <line x1="75" y1="10" x2="580" y2="10" stroke="#333" stroke-width="1" stroke-dasharray="4,4"/>
+                        <line x1="75" y1="100" x2="580" y2="100" stroke="#333" stroke-width="1" stroke-dasharray="4,4"/>
+                        <line x1="75" y1="190" x2="580" y2="190" stroke="#444" stroke-width="1"/>
+                        
+                        <text x="68" y="14" text-anchor="end" fill="#CCCCCC" font-size="10" font-family="monospace" font-weight="500" id="savings-y-top">10.2 тыс. руб.</text>
+                        <text x="68" y="104" text-anchor="end" fill="#CCCCCC" font-size="10" font-family="monospace" font-weight="500" id="savings-y-mid">5.1 тыс. руб.</text>
+                        <text x="68" y="194" text-anchor="end" fill="#CCCCCC" font-size="10" font-family="monospace" font-weight="500">0 руб.</text>
+                        
+                        <polygon id="savings-fill" fill="url(#savingsGradient)" points=""/>
+                        
+                        <polyline id="savings-line"
+                            fill="none"
+                            stroke="#E8D5A3"
+                            stroke-width="2.5"
+                            stroke-linejoin="round"
+                            stroke-linecap="round"
+                            points=""/>
+                        
+                        <g id="savings-dots"></g>
+                        
+                        <text x="75"  y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Янв</text>
+                        <text x="119" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Фев</text>
+                        <text x="163" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Мар</text>
+                        <text x="207" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Апр</text>
+                        <text x="251" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Май</text>
+                        <text x="295" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Июн</text>
+                        <text x="339" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Июл</text>
+                        <text x="383" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Авг</text>
+                        <text x="427" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Сен</text>
+                        <text x="471" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Окт</text>
+                        <text x="515" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Ноя</text>
+                        <text x="559" y="215" text-anchor="middle" fill="#AAAAAA" font-size="9" font-family="monospace" font-weight="500">Дек</text>
+                    </svg>
+                </div>
+                
+                <div class="mt-2 pt-4 border-t border-dashed border-[#262626] flex justify-between items-center">
+                    <span class="text-gray-400 text-sm">Всего сэкономлено за год:</span>
+                    <span class="text-[#E8D5A3] text-xl font-bold" id="total-savings-value">10.2 тыс. руб.</span>
+                </div>
+            </div>
+            
+            <div class="bg-[#0C0C0C] rounded-xl border border-[#262626] p-6">
+                <div class="mb-6 flex justify-between items-start">
+                    <div>
+                        <h3 class="text-[#D2C4B3] text-lg font-bold">Структура обменов по категориям</h3>
+                        <p class="text-gray-500 text-xs font-mono">Распределение обменов по форматам, 2025</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-gray-500 text-xs">Всего отдано вещей:</span>
+                        <span class="text-white text-lg font-bold block" id="total-items-value">2</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-6">
+                    <div class="relative w-[180px] h-[180px] shrink-0">
+                        <svg viewBox="0 0 100 100" class="w-full h-full transform -rotate-90" id="category-pie-chart">
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="#333" stroke-width="16" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-white text-2xl font-bold" id="pie-center-value">2</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col gap-3" id="category-legend">
+                        <div class="flex items-center gap-3">
+                            <div class="w-3 h-3 rounded-full" style="background: #D2C4B3;"></div>
+                            <span class="text-gray-300 text-sm">Одежда (100%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <script>
+    function formatNumber(value) {
+        if (value >= 1000000000) return (value / 1000000000).toFixed(1) + ' млрд';
+        if (value >= 1000000) return (value / 1000000).toFixed(1) + ' млн';
+        if (value >= 1000) return (value / 1000).toFixed(1) + ' тыс.';
+        return value.toString();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const API_URL = '/api/eco-stats/';
+        const UPDATE_INTERVAL = 10000;
+        
+        const RESOURCE_TARGETS = {
+            water: 2000000,
+            trees: 100,
+            oil: 500,
+            co2: 50000,
+            energy: 100000
+        };
+        
+        let chartData = {
+            resources: {
+                water_saved: 1750000,
+                trees_saved: 0,
+                oil_saved: 0,
+                co2_saved: 42500,
+                energy_saved: 85000
+            },
+            savings: {
+                total_savings: 10200,
+                total_yearly_savings: 10200,
+                monthly_data: [],
+                current_month: 4
+            },
+            categories: {
+                distribution: [],
+                total_items: 2
+            }
+        };
+        
+        async function fetchChartData() {
+            try {
+                const response = await fetch(API_URL);
+                if (response.ok) {
+                    const data = await response.json();
+                    chartData = {
+                        resources: {
+                            water_saved: data.water_saved || 1750000,
+                            trees_saved: data.trees_saved || 0,
+                            oil_saved: data.oil_saved || 0,
+                            co2_saved: data.co2_saved || 42500,
+                            energy_saved: data.energy_saved || 85000
+                        },
+                        savings: {
+                            total_savings: data.total_savings || 10200,
+                            total_yearly_savings: data.total_savings || 10200,
+                            monthly_data: (data.monthly_savings || []).map((savings, i) => ({
+                                month: (data.month_names || ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'])[i],
+                                savings: i < (data.current_month || 1) ? savings : null,
+                                is_current: i === (data.current_month || 1) - 1
+                            })),
+                            current_month: data.current_month || 4
+                        },
+                        categories: {
+                            distribution: (data.categories || []).map(cat => ({
+                                category: cat.name,
+                                count: cat.count,
+                                percentage: cat.percentage,
+                                color: cat.color
+                            })),
+                            total_items: data.total_items || 2
+                        }
+                    };
+                    updateAllCharts();
+                }
+            } catch (error) {
+                console.log('[charts] API not available, using demo data');
+                useDemoData();
+            }
+        }
+        
+        function useDemoData() {
+            chartData = {
+                resources: {
+                    water_saved: 1750000,
+                    trees_saved: 0,
+                    oil_saved: 0,
+                    co2_saved: 42500,
+                    energy_saved: 85000
+                },
+                savings: {
+                    total_savings: 10200,
+                    total_yearly_savings: 10200,
+                    monthly_data: [
+                        { month: 'Янв', savings: null, is_current: false },
+                        { month: 'Фев', savings: null, is_current: false },
+                        { month: 'Мар', savings: null, is_current: false },
+                        { month: 'Апр', savings: 10200, is_current: true },
+                        { month: 'Май', savings: null, is_current: false },
+                        { month: 'Июн', savings: null, is_current: false },
+                        { month: 'Июл', savings: null, is_current: false },
+                        { month: 'Авг', savings: null, is_current: false },
+                        { month: 'Сен', savings: null, is_current: false },
+                        { month: 'Окт', savings: null, is_current: false },
+                        { month: 'Ноя', savings: null, is_current: false },
+                        { month: 'Дек', savings: null, is_current: false }
+                    ],
+                    current_month: 4
+                },
+                categories: {
+                    distribution: [
+                        { category: 'Одежда', count: 2, percentage: 100, color: '#D2C4B3' }
+                    ],
+                    total_items: 2
+                }
+            };
+            updateAllCharts();
+        }
+        
+        function updateAllCharts() {
+            updateResourcesChart();
+            updateSavingsChart();
+            updateCategoryChart();
+        }
+        
+        function updateResourcesChart() {
+            const resources = chartData.resources;
+            
+            const realValues = {
+                water: resources.water_saved || 0,
+                trees: resources.trees_saved || 0,
+                oil: resources.oil_saved || 0,
+                co2: resources.co2_saved || 0,
+                energy: resources.energy_saved || 0
+            };
+            
+            const resourceConfig = [
+                { 
+                    id: 'sv-water',  cx: 100, 
+                    realValue: realValues.water, 
+                    target: RESOURCE_TARGETS.water,
+                    unit: 'л.',   
+                    grad: 'url(#gradWater)',  
+                    labelColor: '#2196F3', 
+                    textColor: '#fff',
+                    formatValue: (v) => {
+                        let formatted = formatNumber(v);
+                        return formatted + ' л.';
+                    }
+                },
+                { 
+                    id: 'sv-trees',  cx: 220, 
+                    realValue: realValues.trees, 
+                    target: RESOURCE_TARGETS.trees,
+                    unit: 'шт.',  
+                    grad: 'url(#gradTrees)',  
+                    labelColor: '#4CAF50', 
+                    textColor: '#fff',
+                    formatValue: (v) => v.toFixed(0) + ' шт.'
+                },
+                { 
+                    id: 'sv-oil',    cx: 340, 
+                    realValue: realValues.oil, 
+                    target: RESOURCE_TARGETS.oil,
+                    unit: 'л.',   
+                    grad: 'url(#gradOil)',    
+                    labelColor: '#795548', 
+                    textColor: '#fff',
+                    formatValue: (v) => {
+                        let formatted = formatNumber(v);
+                        return formatted + ' л.';
+                    }
+                },
+                { 
+                    id: 'sv-co2',    cx: 460, 
+                    realValue: realValues.co2, 
+                    target: RESOURCE_TARGETS.co2,
+                    unit: 'кг.',  
+                    grad: 'url(#gradCO2)',    
+                    labelColor: '#F44336', 
+                    textColor: '#fff',
+                    formatValue: (v) => {
+                        let formatted = formatNumber(v);
+                        return formatted + ' кг.';
+                    }
+                },
+                { 
+                    id: 'sv-energy', cx: 580, 
+                    realValue: realValues.energy, 
+                    target: RESOURCE_TARGETS.energy,
+                    unit: 'кВт.', 
+                    grad: 'url(#gradEnergy)', 
+                    labelColor: '#FFC107', 
+                    textColor: '#000',
+                    formatValue: (v) => {
+                        let formatted = formatNumber(v);
+                        return formatted + ' кВт.';
+                    }
+                },
+            ];
+            
+            resourceConfig.forEach(cfg => {
+                let pct = (cfg.realValue / cfg.target) * 100;
+                cfg.percentage = Math.min(100, pct);
+                cfg.percentageRaw = pct;
+            });
+            
+            const CHART_TOP    = 40;
+            const CHART_BOTTOM = 280;
+            const CHART_H      = CHART_BOTTOM - CHART_TOP;
+            const BAR_HALF_W   = 30;
+            
+            const rectsEl  = document.getElementById('bar-rects');
+            const labelsEl = document.getElementById('bar-labels');
+            if (!rectsEl || !labelsEl) return;
+            
+            rectsEl.innerHTML  = '';
+            labelsEl.innerHTML = '';
+            
+            resourceConfig.forEach((cfg, i) => {
+                const pct    = cfg.percentage / 100;
+                const barH   = pct * CHART_H;
+                const barTop = CHART_BOTTOM - barH;
+                
+                let displayValue = cfg.formatValue(cfg.realValue);
+                
+                const ns = 'http://www.w3.org/2000/svg';
+                const rect = document.createElementNS(ns, 'rect');
+                rect.setAttribute('x', cfg.cx - BAR_HALF_W);
+                rect.setAttribute('y', CHART_BOTTOM);
+                rect.setAttribute('width', BAR_HALF_W * 2);
+                rect.setAttribute('height', 0);
+                rect.setAttribute('rx', 3);
+                rect.setAttribute('fill', cfg.grad);
+                rect.setAttribute('filter', `drop-shadow(0 -3px 8px ${cfg.labelColor}55)`);
+                rectsEl.appendChild(rect);
+                
+                setTimeout(() => {
+                    rect.setAttribute('y', barTop);
+                    rect.setAttribute('height', barH);
+                    rect.style.transition = 'y 0.9s cubic-bezier(.4,0,.2,1), height 0.9s cubic-bezier(.4,0,.2,1)';
+                }, 80 + i * 120);
+                
+                const labelWidth = displayValue.length * 6.5 + 12;
+                const badgeY = barTop - 24;
+                
+                const badge = document.createElementNS(ns, 'rect');
+                badge.setAttribute('x', cfg.cx - labelWidth / 2);
+                badge.setAttribute('y', badgeY);
+                badge.setAttribute('width', labelWidth);
+                badge.setAttribute('height', 16);
+                badge.setAttribute('rx', 4);
+                badge.setAttribute('fill', cfg.labelColor);
+                badge.setAttribute('opacity', 0);
+                labelsEl.appendChild(badge);
+                
+                const txt = document.createElementNS(ns, 'text');
+                txt.setAttribute('x', cfg.cx);
+                txt.setAttribute('y', badgeY + 11);
+                txt.setAttribute('text-anchor', 'middle');
+                txt.setAttribute('fill', cfg.textColor);
+                txt.setAttribute('font-size', '9');
+                txt.setAttribute('font-weight', 'bold');
+                txt.setAttribute('font-family', 'monospace');
+                txt.setAttribute('opacity', 0);
+                txt.textContent = displayValue;
+                labelsEl.appendChild(txt);
+                
+                setTimeout(() => {
+                    badge.setAttribute('opacity', 1);
+                    badge.style.transition = 'opacity 0.4s';
+                    txt.setAttribute('opacity', 1);
+                    txt.style.transition = 'opacity 0.4s';
+                }, 80 + i * 120 + 800);
+                
+                const summEl = document.getElementById(cfg.id);
+                if (summEl) summEl.textContent = displayValue;
+            });
+        }
+        
+        function formatSavingsValue(val) {
+            if (val >= 1000000) return (val / 1000000).toFixed(1) + ' млн руб.';
+            if (val >= 1000) return (val / 1000).toFixed(1) + ' тыс. руб.';
+            return val + ' руб.';
+        }
+        
+        function updateSavingsChart() {
+            const savings = chartData.savings;
+            const monthlyData = savings.monthly_data || [];
+            
+            const dataPoints = monthlyData.filter(m => m.savings !== null && m.savings > 0);
+            
+            if (dataPoints.length === 0) {
+                document.getElementById('total-savings-value').textContent = '0 руб.';
+                return;
+            }
+            
+            const maxVal = Math.max(...dataPoints.map(m => m.savings));
+            
+            function getNiceMax(val) {
+                if (val <= 1000) return Math.ceil(val / 100) * 100;
+                if (val <= 5000) return Math.ceil(val / 500) * 500;
+                if (val <= 10000) return Math.ceil(val / 1000) * 1000;
+                if (val <= 50000) return Math.ceil(val / 5000) * 5000;
+                return Math.ceil(val / 10000) * 10000;
+            }
+            
+            const niceMax = getNiceMax(maxVal);
+            const niceMid = niceMax / 2;
+            
+            const yTop = document.getElementById('savings-y-top');
+            const yMid = document.getElementById('savings-y-mid');
+            if (yTop) yTop.textContent = formatSavingsValue(niceMax);
+            if (yMid) yMid.textContent = formatSavingsValue(niceMid);
+            
+            const xPos = Array.from({length: 12}, (_, i) => 75 + i * 44);
+            
+            const coords = [];
+            monthlyData.forEach((m, i) => {
+                if (m.savings !== null && m.savings > 0) {
+                    const x = xPos[i];
+                    const y = 190 - (m.savings / niceMax) * 180;
+                    coords.push({ x, y, m });
+                }
+            });
+            
+            if (coords.length === 0) return;
+            
+            const lineEl = document.getElementById('savings-line');
+            const fillEl = document.getElementById('savings-fill');
+            const dotsEl = document.getElementById('savings-dots');
+            
+            const firstCoord = coords[0];
+            const janX = xPos[0];
+            const leadInPoints = firstCoord.x > janX
+                ? [`${janX},190`, ...coords.map(c => `${c.x},${c.y}`)]
+                : coords.map(c => `${c.x},${c.y}`);
+            
+            const linePoints = leadInPoints.join(' ');
+            if (lineEl) lineEl.setAttribute('points', linePoints);
+            
+            const fillLinePoints = leadInPoints.join(' ');
+            const lastX  = coords[coords.length - 1].x;
+            const fillPoints = `${janX},190 ${fillLinePoints} ${lastX},190`;
+            if (fillEl) fillEl.setAttribute('points', fillPoints);
+            
+            if (dotsEl) {
+                dotsEl.innerHTML = '';
+                coords.forEach(({ x, y, m }) => {
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', x);
+                    circle.setAttribute('cy', y);
+                    circle.setAttribute('r', m.is_current ? '6' : '4');
+                    circle.setAttribute('fill', '#E8D5A3');
+                    circle.setAttribute('stroke', '#0C0C0C');
+                    circle.setAttribute('stroke-width', '2');
+                    if (m.is_current) circle.setAttribute('class', 'animate-pulse');
+                    dotsEl.appendChild(circle);
+                });
+            }
+            
+            let totalDisplay = savings.total_yearly_savings || 0;
+            const formatted = formatSavingsValue(totalDisplay);
+            const totalEl = document.getElementById('total-savings-value');
+            if (totalEl) totalEl.textContent = formatted;
+        }
+        
+        function updateCategoryChart() {
+            const categories = chartData.categories;
+            const distribution = categories.distribution || [];
+            const total = categories.total_items || 0;
+            
+            const totalItemsEl = document.getElementById('total-items-value');
+            const pieCenterEl  = document.getElementById('pie-center-value');
+            if (totalItemsEl) totalItemsEl.textContent = total;
+            if (pieCenterEl)  pieCenterEl.textContent  = total;
+            
+            const pieChart = document.getElementById('category-pie-chart');
+            const circumference = 2 * Math.PI * 40;
+            
+            pieChart.innerHTML = '<circle cx="50" cy="50" r="40" fill="none" stroke="#1A1A1A" stroke-width="16" />';
+            
+            let offset = 0;
+            distribution.forEach((cat) => {
+                if (cat.percentage > 0) {
+                    const dashLength = (cat.percentage / 100) * circumference;
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', '50');
+                    circle.setAttribute('cy', '50');
+                    circle.setAttribute('r', '40');
+                    circle.setAttribute('fill', 'none');
+                    circle.setAttribute('stroke', cat.color);
+                    circle.setAttribute('stroke-width', '16');
+                    circle.setAttribute('stroke-dasharray', `${dashLength} ${circumference}`);
+                    circle.setAttribute('stroke-dashoffset', -offset);
+                    circle.style.transition = 'stroke-dasharray 0.5s ease, stroke-dashoffset 0.5s ease';
+                    pieChart.appendChild(circle);
+                    offset += dashLength;
+                }
+            });
+            
+            const legend = document.getElementById('category-legend');
+            legend.innerHTML = '';
+            distribution.forEach(cat => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center gap-3';
+                item.innerHTML = `
+                    <div class="w-3 h-3 rounded-full" style="background: ${cat.color};"></div>
+                    <span class="text-gray-300 text-sm">${cat.category} (${cat.percentage}%)</span>
+                `;
+                legend.appendChild(item);
+            });
+        }
+        
+        fetchChartData();
+        setInterval(fetchChartData, UPDATE_INTERVAL);
+    });
+    </script>
+
+    <div class="mt-16 md:mt-24 border border-dashed border-[#262626] rounded-3xl p-6 sm:p-8 md:p-12 relative overflow-hidden">
+        <h2 class="text-2xl sm:text-3xl font-bold mb-4">СОЗДАЕМ ТРЕНДЫ, ВДОХНОВЛЯЕМ УВЕРЕННОСТЬ</h2>
+        <p class="text-gray-400 text-sm mb-8 md:mb-12">Обменяй-ка - это больше чем обмен вещами, это сообщество студентов, которые ценят стиль и экологичность.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-0 border-t border-l border-dashed border-[#262626]">
+            <div class="p-8 border-r border-b border-dashed border-[#262626]">
+                <div class="w-12 h-12 rounded-full border border-dashed border-gray-600 flex items-center justify-center mb-6">
+                    <i data-lucide="star" class="w-5 h-5 text-[#D2C4B3]"></i>
+                </div>
+                <h4 class="font-bold mb-2">Качественный подход</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Каждая вещь на Обменяй-ка проходит проверку, чтобы обеспечить высокое качество обмена для студентов.</p>
+            </div>
+
+            <div class="p-8 border-r border-b border-dashed border-[#262626]">
+                <div class="w-12 h-12 rounded-full border border-dashed border-gray-600 flex items-center justify-center mb-6">
+                    <i data-lucide="shirt" class="w-5 h-5 text-[#D2C4B3]"></i>
+                </div>
+                <h4 class="font-bold mb-2">Стиль и мода</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Мы создаем тренды, курируя стили, которые вдохновляют и придают уверенности студентам.</p>
+            </div>
+       
+            <div class="p-8 border-r border-b border-dashed border-[#262626]">
+                <div class="w-12 h-12 rounded-full border border-dashed border-gray-600 flex items-center justify-center mb-6">
+                    <i data-lucide="smile" class="w-5 h-5 text-[#D2C4B3]"></i>
+                </div>
+                <h4 class="font-bold mb-2">Ориентация на студентов</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Студенты - сердце всего, что мы делаем. Ваше удовлетворение - наш главный приоритет.</p>
+            </div>
+        
+            <div class="p-8 border-r border-b border-dashed border-[#262626]">
+                <div class="w-12 h-12 rounded-full border border-dashed border-gray-600 flex items-center justify-center mb-6">
+                    <i data-lucide="trophy" class="w-5 h-5 text-[#D2C4B3]"></i>
+                </div>
+                <h4 class="font-bold mb-2">Активное сообщество</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Объединяем студентов нашего университета и колледжа, создавая удобное и дружное сообщество для обмена вещами.</p>
+            </div>
+         
+            <div class="p-8 border-r border-b border-dashed border-[#262626]">
+                <div class="w-12 h-12 rounded-full border border-dashed border-gray-600 flex items-center justify-center mb-6">
+                    <i data-lucide="wand-2" class="w-5 h-5 text-[#D2C4B3]"></i>
+                </div>
+                <h4 class="font-bold mb-2">Развитие вашего стиля</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Помимо одежды, Обменяй-ка - это образ жизни. Присоединяйтесь к путешествию самовыражения через моду.</p>
+            </div>
+           
+            <div class="p-8 border-r border-b border-dashed border-[#262626]">
+                <div class="w-12 h-12 rounded-full border border-dashed border-gray-600 flex items-center justify-center mb-6">
+                    <i data-lucide="sun" class="w-5 h-5 text-[#D2C4B3]"></i>
+                </div>
+                <h4 class="font-bold mb-2">Экологичность</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Обменяй-ка стремится к устойчивому развитию, интегрируя экологичные практики в процесс обмена.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-12 border border-dashed border-[#262626] rounded-3xl p-6 sm:p-8 md:p-12 relative">
+        <div class="flex justify-between items-start mb-8 md:mb-12">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold mb-2">КАК РАБОТАЕТ ОБМЕН НА ОБМЕНЯЙ-КА</h2>
+                <p class="text-gray-400 text-sm">Мы разработали простой процесс обмена:</p>
+            </div>
+           
+            <div class="hidden md:block shrink-0 ml-4">
+                <img src="{% static 'img/home2.png' %}" alt="" class="w-[100px] h-[100px] object-contain">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+            <div class="border-l border-dashed border-[#262626] pl-6">
+                <span class="text-xs font-mono text-gray-500 block mb-2">Шаг 01</span>
+                <h4 class="font-bold mb-2">Размести вещь</h4>
+                <p class="text-xs text-gray-500">Загрузи фото и описание вещи, которую хочешь обменять.</p>
+            </div>
+            <div class="border-l border-dashed border-[#262626] pl-6">
+                <span class="text-xs font-mono text-gray-500 block mb-2">Шаг 02</span>
+                <h4 class="font-bold mb-2">Найди подходящую вещь</h4>
+                <p class="text-xs text-gray-500">Используй фильтры и категории, чтобы найти идеальную вещь для обмена.</p>
+            </div>
+            <div class="border-l border-dashed border-[#262626] pl-6">
+                <span class="text-xs font-mono text-gray-500 block mb-2">Шаг 03</span>
+                <h4 class="font-bold mb-2">Договорись о встрече</h4>
+                <p class="text-xs text-gray-500">Свяжись с другим студентом и договорись о времени и месте встречи для обмена.</p>
+            </div>
+            <div class="border-l border-dashed border-[#262626] pl-6">
+                <span class="text-xs font-mono text-gray-500 block mb-2">Шаг 04</span>
+                <h4 class="font-bold mb-2">Забери новую вещь</h4>
+                <p class="text-xs text-gray-500">Встреться и соверши обмен. Получи свою новую вещь и попрощайся со старой!</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="reviews" class="mt-16 md:mt-24 mb-16 md:mb-24 border border-dashed border-[#262626] rounded-3xl p-6 sm:p-8 md:p-12 relative overflow-hidden">
+        <div class="flex justify-between items-start mb-8 md:mb-12">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold mb-2">ОТЗЫВЫ СТУДЕНТОВ ОБ ОБМЕНЯЙ-КА</h2>
+                <p class="text-gray-400 text-sm">Наши студенты - сердце нашего сообщества.</p>
+            </div>
+           
+            <div class="hidden md:block absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4">
+                <img src="{% static 'img/home3.png' %}" alt="" class="w-[300px] h-[300px] object-contain">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 border-t border-l border-dashed border-[#262626] relative z-10">
+            {% for review in real_reviews %}
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C]">
+                <div class="flex justify-between items-start mb-6">
+                    <a href="{% url 'users:public_profile' review.reviewer.id %}" class="flex gap-3 items-center group">
+                        {% if review.reviewer.profile.avatar %}
+                            <img src="{{ review.reviewer.profile.avatar.url }}" class="rounded-full w-10 h-10 object-cover" alt="Пользователь">
+                        {% else %}
+                            <div class="rounded-full w-10 h-10 bg-[#1A1A1A] flex items-center justify-center text-[#D2C4B3] font-bold text-sm border border-[#333]">
+                                {{ review.reviewer.first_name.0|upper }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h5 class="font-bold text-sm group-hover:text-[#D2C4B3] transition-colors">{{ review.reviewer.first_name }} {{ review.reviewer.last_name|default:'' }}</h5>
+                            <p class="text-xs text-gray-500 font-mono">{{ review.created_at|date:"d.m.Y" }}</p>
+                        </div>
+                    </a>
+                    <i data-lucide="send" class="w-4 h-4 text-gray-500"></i>
+                </div>
+                <div class="flex gap-1 text-yellow-500 mb-4">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}
+                            <i data-lucide="star" class="w-3 h-3 fill-current"></i>
+                        {% else %}
+                            <i data-lucide="star" class="w-3 h-3 text-gray-600"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed">"{{ review.comment }}"</p>
+            </div>
+            {% empty %}
+            <div class="col-span-1 sm:col-span-2 md:col-span-3 p-8 text-center bg-[#0C0C0C]">
+                <p class="text-sm text-gray-500">Пока нет отзывов на сайте.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div id="faq" class="mt-16 md:mt-24 mb-16 md:mb-24 border border-dashed border-[#262626] rounded-3xl p-6 sm:p-8 md:p-12 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row justify-between items-start mb-8 md:mb-12 gap-4">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold mb-2">ЕСТЬ ВОПРОСЫ? У НАС ЕСТЬ ОТВЕТЫ</h2>
+                <p class="text-gray-400 text-sm mb-4">Погрузись в мир Обменяй-ка с ясностью. Наши FAQ охватывают широкий спектр тем.</p>
+                <a href="{% url 'main:contact_us' %}" class="inline-flex items-center gap-2 bg-[#D2C4B3] text-black px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-[#c1b2a0] transition-colors">
+                    Задать вопрос <i data-lucide="message-circle" class="w-4 h-4"></i>
+                </a>
+            </div>
+             
+             <div class="hidden md:block absolute top-0 right-0 transform translate-x-1/4 -translate-y-1/4">
+                <img src="{% static 'img/home4.png' %}" alt="" class="w-[300px] h-[300px] object-contain">
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 sm:gap-4 mb-8 md:mb-12 relative z-10" id="faq-tabs">
+            <button class="px-4 sm:px-6 py-2 rounded-lg border border-[#262626] text-xs font-mono uppercase hover:bg-[#1A1A1A] faq-tab" data-category="all">Все</button>
+            <button class="px-4 sm:px-6 py-2 rounded-lg bg-[#D2C4B3] text-black text-xs font-mono uppercase font-bold faq-tab active" data-category="ordering">Обмен</button>
+            <button class="px-4 sm:px-6 py-2 rounded-lg border border-[#262626] text-xs font-mono uppercase hover:bg-[#1A1A1A] faq-tab" data-category="shipping">Встречи</button>
+            <button class="px-4 sm:px-6 py-2 rounded-lg border border-[#262626] text-xs font-mono uppercase hover:bg-[#1A1A1A] faq-tab" data-category="returns">Отмена</button>
+            <button class="px-4 sm:px-6 py-2 rounded-lg border border-[#262626] text-xs font-mono uppercase hover:bg-[#1A1A1A] faq-tab" data-category="support">Поддержка</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 border-t border-l border-dashed border-[#262626] relative z-10" id="faq-content">
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="all">
+                <h4 class="font-bold mb-2 text-sm">Как разместить вещь для обмена на Обменяй-ка?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Просто зарегистрируйся, нажми "Разместить вещь", загрузи фото и описание, укажи категорию.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="all">
+                <h4 class="font-bold mb-2 text-sm">Можно ли отменить обмен после согласования?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Да, ты можешь отменить обмен до момента встречи. Просто нажми на кнопку "отменить" в истории сделок.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="all">
+                <h4 class="font-bold mb-2 text-sm">Нужно ли платить за использование Обменяй-ка?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Нет, платформа полностью бесплатна для студентов. Мы верим в доступный и выгодный обмен для всех.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="all">
+                <h4 class="font-bold mb-2 text-sm">Как связаться с поддержкой?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Напиши нам на почту swaplyhelper@gmail.com или через форму обратной связи. Отвечаем в течение 24 часов.</p>
+            </div>
+
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item" data-category="ordering">
+                <h4 class="font-bold mb-2 text-sm">Как начать обмен на Обменяй-ка?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Зарегистрируйся, размести свои вещи и найди подходящие предложения. Напиши пользователю и договорись об обмене.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item" data-category="ordering">
+                <h4 class="font-bold mb-2 text-sm">Можно ли обменивать учебники?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Да, учебники - одна из самых популярных категорий. Убедись, что учебник в хорошем состоянии и актуален.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item" data-category="ordering">
+                <h4 class="font-bold mb-2 text-sm">Как оценить справедливость обмена?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Ориентируйся на состояние вещей, их первоначальную стоимость и актуальность. Главное - взаимное удовлетворение.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item" data-category="ordering">
+                <h4 class="font-bold mb-2 text-sm">Можно ли обменивать электронику?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Да, но убедись, что техника исправна. Рекомендуем проверять работоспособность при встрече.</p>
+            </div>
+
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="shipping">
+                <h4 class="font-bold mb-2 text-sm">Где лучше встречаться для обмена?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Рекомендуем публичные места: кампус университета, студенческие кафе.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="shipping">
+                <h4 class="font-bold mb-2 text-sm">Можно ли перенести встречу?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Да, просто заранее предупреди другого участника через чат. Уважайте время других студентов.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="shipping">
+                <h4 class="font-bold mb-2 text-sm">Что делать, если участник не пришел на встречу?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Подожди 15 минут, затем попробуй связаться через платформу. Если не отвечает - отмени обмен и найди другого.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="shipping">
+                <h4 class="font-bold mb-2 text-sm">Можно ли обмениваться в другом городе?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Пока платформа ориентирована на локальные обмены. Но ты можешь договориться о пересылке самостоятельно.</p>
+            </div>
+
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="returns">
+                <h4 class="font-bold mb-2 text-sm">Можно ли отменить обмен после встречи?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">После совершения обмена отмена невозможна. Тщательно проверяй вещи перед окончательным обменом.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="returns">
+                <h4 class="font-bold mb-2 text-sm">Что делать, если вещь не соответствует описанию?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Сообщи об этом в поддержку. Мы поможем разрешить ситуацию и при необходимости ограничим доступ недобросовестным пользователям.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="returns">
+                <h4 class="font-bold mb-2 text-sm">Можно ли вернуть вещь, если передумал?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Только по взаимному согласию с другим участником. Свяжись с ним и обсуди возможность обратного обмена.</p>
+            </div>
+
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="support">
+                <h4 class="font-bold mb-2 text-sm">Как связаться с техподдержкой?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Через форму обратной связи на сайте или email: swaplyhelper@gmail.com. Отвечаем в течение рабочего дня.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="support">
+                <h4 class="font-bold mb-2 text-sm">Что делать при проблемах с чатом?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Попробуй обновить страницу или выйти и зайти снова. Если проблема осталась, напишите в поддержку.</p>
+            </div>
+            <div class="p-8 border-r border-b border-dashed border-[#262626] bg-[#0C0C0C] faq-item hidden" data-category="support">
+                <h4 class="font-bold mb-2 text-sm">Как предложить улучшение для платформы?</h4>
+                <p class="text-xs text-gray-500 leading-relaxed">Мы всегда рады идеям! Напишите нам на swaplyhelper@gmail.com с темой "Предложение по улучшению".</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-3xl bg-[#C8B6A6] p-8 sm:p-12 md:p-24 text-center relative overflow-hidden mb-16 md:mb-24">
+        <div class="relative z-10 max-w-2xl mx-auto">
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-black mb-4 md:mb-6">ОБНОВИ СВОЙ ГАРДЕРОБ</h2>
+            <p class="text-black/70 text-sm mb-6 md:mb-8">Не упусти возможность - испытай преимущества обмена вещами, нажав "Начать обмен" и открой мир стильных вещей без лишних трат.</p>
+            <a href="{% url 'main:catalog_all' %}" class="bg-[#1A1A1A] text-white px-8 py-3 rounded-lg text-sm hover:bg-black transition-colors inline-flex items-center gap-2">
+                Начать обмен <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </a>
+        </div>
+        
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border-[40px] border-white rounded-full"></div>
+            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] border-[40px] border-white rounded-full"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bounceIn {
+    0% { opacity: 0; transform: translate(-50%, 50%) scale(0.3); }
+    50% { opacity: 1; transform: translate(-50%, 50%) scale(1.05); }
+    70% { transform: translate(-50%, 50%) scale(0.9); }
+    100% { opacity: 1; transform: translate(-50%, 50%) scale(1); }
+}
+
+@keyframes textReveal {
+    from { opacity: 0; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in-up { opacity: 0; animation: fadeInUp 1s ease-out 0.2s forwards; }
+.animate-scale-in { opacity: 0; animation: scaleIn 1.2s ease-out 0.3s forwards; }
+.animate-bounce-in { opacity: 0; animation: bounceIn 1s ease-out 0.8s forwards; }
+.animate-stagger-section { opacity: 0; animation: fadeInUp 0.8s ease-out 0.5s forwards; }
+.animate-stagger-children > * { opacity: 0; animation: fadeInUp 0.6s ease-out forwards; }
+.animate-stagger-children > *:nth-child(1) { animation-delay: 0.6s; }
+.animate-stagger-children > *:nth-child(2) { animation-delay: 0.7s; }
+.animate-stagger-children > *:nth-child(3) { animation-delay: 0.8s; }
+.animate-stagger-children > *:nth-child(4) { animation-delay: 0.9s; }
+.animate-stagger-grid > * { opacity: 0; animation: fadeInUp 0.6s ease-out forwards; }
+.animate-stagger-grid > *:nth-child(1) { animation-delay: 0.6s; }
+.animate-stagger-grid > *:nth-child(2) { animation-delay: 0.7s; }
+.animate-stagger-grid > *:nth-child(3) { animation-delay: 0.8s; }
+.animate-stagger-grid > *:nth-child(4) { animation-delay: 0.9s; }
+.animate-text-reveal { opacity: 0; animation: textReveal 1s ease-out 0.7s forwards; }
+.animate-fade-in-delay { opacity: 0; animation: fadeInUp 0.8s ease-out 0.9s forwards; }
+.animate-delay-100 { animation-delay: 0.6s; }
+.animate-delay-200 { animation-delay: 0.7s; }
+.animate-delay-300 { animation-delay: 0.8s; }
+.animate-delay-400 { animation-delay: 0.9s; }
+.animate-count-up { opacity: 0; animation: fadeInUp 0.8s ease-out 0.8s forwards; }
+
+.faq-item { transition: all 0.3s ease; }
+.faq-item.hidden { display: none; }
+.faq-tab.active { background-color: #D2C4B3; color: black; font-weight: bold; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const countUpElements = document.querySelectorAll('.animate-count-up');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const element = entry.target;
+                const target = parseInt(element.getAttribute('data-target'));
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        clearInterval(timer);
+                        current = target;
+                    }
+                    element.textContent = Math.floor(current).toLocaleString() + (element.textContent.includes('%') ? '%' : ' +');
+                }, 16);
+                
+                observer.unobserve(element);
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    countUpElements.forEach(element => {
+        observer.observe(element);
+    });
+
+    const faqTabs = document.querySelectorAll('.faq-tab');
+    const faqItems = document.querySelectorAll('.faq-item');
+
+    function activateTab(tab) {
+        faqTabs.forEach(t => {
+            t.classList.remove('active', 'bg-[#D2C4B3]', 'text-black');
+            t.classList.add('border', 'border-[#262626]');
+        });
+        
+        tab.classList.add('active', 'bg-[#D2C4B3]', 'text-black');
+        tab.classList.remove('border', 'border-[#262626]');
+        
+        const category = tab.getAttribute('data-category');
+        
+        faqItems.forEach(item => {
+            if (category === 'all' || item.getAttribute('data-category') === category) {
+                item.classList.remove('hidden');
+            } else {
+                item.classList.add('hidden');
+            }
+        });
+    }
+
+    faqTabs.forEach(tab => {
+        tab.addEventListener('click', () => activateTab(tab));
+    });
+});
+</script>

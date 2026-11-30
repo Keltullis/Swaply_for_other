@@ -1,0 +1,213 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Встреча оформлена | Swaply</title>
+    <script src="{% static 'vendor/js/tailwind.js' %}"></script>
+    <link href="{% static 'vendor/fonts/fonts.css' %}" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #0C0C0C;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #0C0C0C;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        
+        #loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #262626;
+            border-top-color: #D2C4B3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            margin-top: 24px;
+            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+        
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+        
+        #success-content {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        #success-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .checkmark-container {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            position: relative;
+        }
+        
+        .checkmark-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(210, 196, 179, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: scaleIn 0.4s ease forwards;
+        }
+        
+        @keyframes scaleIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .checkmark-icon {
+            width: 40px;
+            height: 40px;
+            stroke: #D2C4B3;
+            stroke-width: 3;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 50;
+            stroke-dashoffset: 50;
+            animation: drawCheck 0.5s ease forwards 0.3s;
+        }
+        
+        @keyframes drawCheck {
+            to { stroke-dashoffset: 0; }
+        }
+    </style>
+</head>
+<body>
+   
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <p class="loading-text">ОФОРМЛЯЕМ ВСТРЕЧУ<span class="loading-dots"></span></p>
+    </div>
+    
+   
+    <div id="success-content" class="min-h-screen flex items-center justify-center px-4 py-12">
+        <div class="max-w-lg w-full bg-[#1A1A1A] rounded-lg border border-dashed border-[#262626] p-8 text-center">
+            
+            
+            <div class="checkmark-container">
+                <div class="checkmark-circle">
+                    <svg class="checkmark-icon" viewBox="0 0 40 40">
+                        <path d="M10 20 L17 27 L30 13"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <h1 class="text-3xl font-bold text-white mb-2 font-serif">Встреча оформлена!</h1>
+            <p class="text-gray-500 mb-6 font-mono text-sm">Владелец получил уведомление в чате</p>
+            
+           
+            <div class="bg-[#0C0C0C] rounded-lg p-5 mb-6 border border-dashed border-[#262626] text-left">
+                <div class="space-y-3">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#D2C4B3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <div>
+                            <p class="text-xs text-gray-500 font-mono">Место встречи</p>
+                            <p class="text-sm text-white">{{ building_display }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-[#D2C4B3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <div>
+                            <p class="text-xs text-gray-500 font-mono">Дата и время</p>
+                            <p class="text-sm text-white">{{ meeting_date|date:"d.m.Y в H:i" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            
+            <div class="text-left mb-6">
+                <p class="text-xs text-gray-500 font-mono mb-3">Созданные сделки:</p>
+                <div class="space-y-2">
+                    {% for deal in deals %}
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-[#0C0C0C] border border-dashed border-[#262626]">
+                        <div class="flex-1">
+                            <p class="text-sm font-bold text-[#D2C4B3] font-mono">{{ deal.deal_code }}</p>
+                            <p class="text-xs text-gray-400">{{ deal.product.name }}</p>
+                        </div>
+                        <span class="px-2 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                            Активная
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <p class="text-gray-500 mb-6 font-mono text-sm">
+                Перейдите в чат, чтобы обсудить детали с владельцем.
+            </p>
+            
+            <div class="space-y-3">
+                <a href="{% url 'chats:chat_list' %}" class="inline-block w-full bg-[#D2C4B3] text-black py-4 px-6 text-sm font-semibold uppercase rounded-lg hover:bg-[#c1b2a0] transition-colors duration-200">
+                    Перейти в чаты
+                </a>
+                <a href="{% url 'main:index' %}" class="inline-block w-full border border-dashed border-[#262626] text-gray-400 py-4 px-6 text-sm font-semibold uppercase rounded-lg hover:border-[#D2C4B3] hover:text-white transition-colors duration-200">
+                    На главную
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        setTimeout(function() {
+            document.getElementById('loading-screen').classList.add('hidden');
+            document.getElementById('success-content').classList.add('visible');
+        }, 2000);
+    </script>
+</body>
+</html>

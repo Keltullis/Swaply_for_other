@@ -1,0 +1,196 @@
+{% extends 'survey/base.html' %}
+{% block title %}{% if survey %}Редактирование{% else %}Новый опрос{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if survey %}Редактирование опроса{% else %}Новый опрос{% endif %}</h1>
+<form method="post" novalidate>
+    {% csrf_token %}
+    
+    <div class="card">
+        <div class="field">
+            <label>Название</label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="error">{{ form.title.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="field">
+            <label>Описание</label>
+            {{ form.description }}
+        </div>
+        <label class="inline-check">{{ form.is_active }} Активен (доступен для прохождения)</label>
+    </div>
+
+    <h2>Вопросы</h2>
+    <div id="questions-formset">
+        {{ formset.management_form }}
+        {% for qform in formset %}
+        <div class="question-form">
+            {% for hidden in qform.hidden_fields %}{{ hidden }}{% endfor %}
+            <div style="display:none;">{{ qform.DELETE }}</div>
+            <button type="button" class="remove-q" title="Удалить вопрос">×</button>
+            
+            <div class="q-row">
+                <div class="field q-text">
+                    <label>Вопрос</label>
+                    {{ qform.text }}
+                </div>
+                <div class="field q-type">
+                    <label>Тип</label>
+                    {{ qform.question_type }}
+                </div>
+            </div>
+            
+            <div class="field options-field">
+                <label>Варианты ответа</label>
+                {{ qform.options }}
+            </div>
+            
+            <label class="inline-check">{{ qform.is_required }} Обязательный вопрос</label>
+        </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" class="btn btn-secondary add-question">+ Добавить вопрос</button>
+    <div class="actions mt-3">
+        <button type="submit" class="btn">Сохранить опрос</button>
+        <a class="btn btn-secondary" href="{% url 'survey:dashboard' %}">Отмена</a>
+    </div>
+</form>
+
+<template id="empty-question-template">
+    <div class="question-form">
+        <button type="button" class="remove-q" title="Удалить вопрос">×</button>
+        <div class="q-row">
+            <div class="field q-text">
+                <label>Вопрос</label>
+                <input type="text" name="questions-__prefix__-text" placeholder="Текст вопроса">
+            </div>
+            <div class="field q-type">
+                <label>Тип</label>
+                <select name="questions-__prefix__-question_type">
+                    <option value="text">Короткий текст (одна строка)</option>
+                    <option value="textarea">Длинный текст (несколько строк)</option>
+                    <option value="radio">Выбор одного варианта (радиокнопка)</option>
+                    <option value="checkbox">Выбор нескольких вариантов (галочки)</option>
+                </select>
+            </div>
+        </div>
+        <div class="field options-field">
+            <label>Варианты ответа</label>
+            <textarea name="questions-__prefix__-options" rows="3"></textarea>
+        </div>
+        <label class="inline-check">
+            <input type="checkbox" name="questions-__prefix__-is_required"> Обязательный вопрос
+        </label>
+        <input type="hidden" name="questions-__prefix__-id">
+    </div>
+</template>
+
+<script>
+(function () {
+    var container = document.getElementById('questions-formset');
+    var totalForms = document.getElementById('id_questions-TOTAL_FORMS');
+    var template = document.getElementById('empty-question-template');
+    var addBtn = document.querySelector('.add-question');
+
+    // Функция для превращения textarea в набор красивых инпутов
+    function initOptionsUI(form) {
+        var textarea = form.querySelector('textarea[name$="-options"]');
+        var wrapper = form.querySelector('.options-field');
+        if (!textarea || !wrapper || form.dataset.optionsInit) return;
+        form.dataset.optionsInit = 'true';
+
+        textarea.style.display = 'none'; // прячем оригинальное поле
+
+        var ui = document.createElement('div');
+        ui.className = 'options-ui';
+        
+        var rowsContainer = document.createElement('div');
+        var addOptBtn = document.createElement('button');
+        addOptBtn.type = 'button';
+        addOptBtn.className = 'btn btn-secondary btn-sm add-opt-btn';
+        addOptBtn.innerHTML = '+ Добавить вариант';
+        addOptBtn.style.marginTop = '8px';
+
+        function sync() {
+            var inputs = rowsContainer.querySelectorAll('input[type="text"]');
+            var vals = Array.from(inputs).map(i => i.value.trim()).filter(v => v !== '');
+            textarea.value = vals.join('\n');
+        }
+
+        function addRow(val) {
+            var row = document.createElement('div');
+            row.className = 'option-row';
+            
+            var input = document.createElement('input');
+            input.type = 'text';
+            input.value = val || '';
+            input.placeholder = 'Текст варианта';
+            input.addEventListener('input', sync);
+            
+            var rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.className = 'btn btn-danger btn-sm';
+            rmBtn.innerHTML = '&times;';
+            rmBtn.title = 'Удалить';
+            rmBtn.addEventListener('click', function() {
+                row.remove();
+                sync();
+            });
+            
+            row.appendChild(input);
+            row.appendChild(rmBtn);
+            rowsContainer.appendChild(row);
+        }
+
+        // Загружаем существующие значения (если это редактирование)
+        var initialVals = textarea.value.split('\n').map(v => v.trim()).filter(v => v);
+        if (initialVals.length === 0) {
+            addRow();
+        } else {
+            initialVals.forEach(v => addRow(v));
+        }
+
+        addOptBtn.addEventListener('click', function() { addRow(); });
+
+        ui.appendChild(rowsContainer);
+        ui.appendChild(addOptBtn);
+        wrapper.appendChild(ui);
+    }
+
+    function bind(form) {
+        var type = form.querySelector('select[name$="-question_type"]');
+        var optionsField = form.querySelector('.options-field');
+        
+        initOptionsUI(form);
+
+        function updateOptions() {
+            if (!type) return;
+            var v = type.value;
+            optionsField.style.display = (v === 'radio' || v === 'checkbox') ? '' : 'none';
+        }
+        if (type) { type.addEventListener('change', updateOptions); updateOptions(); }
+
+        var rm = form.querySelector('.remove-q');
+        if (rm) {
+            rm.addEventListener('click', function () {
+                var del = form.querySelector('input[name$="-DELETE"]');
+                if (del) { del.checked = true; form.style.display = 'none'; }
+                else { form.remove(); }
+            });
+        }
+    }
+
+    container.querySelectorAll('.question-form').forEach(bind);
+
+    addBtn.addEventListener('click', function () {
+        var idx = parseInt(totalForms.value, 10);
+        var html = template.innerHTML.replace(/__prefix__/g, idx);
+        var tmp = document.createElement('div');
+        tmp.innerHTML = html.trim();
+        var newForm = tmp.firstElementChild;
+        container.appendChild(newForm);
+        totalForms.value = idx + 1;
+        bind(newForm);
+    });
+})();
+</script>
+{% endblock %}

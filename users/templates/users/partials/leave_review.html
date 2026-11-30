@@ -1,0 +1,45 @@
+<div id="leave-review-list" class="max-w-2xl mx-auto px-4 py-6">
+    <h1 class="text-2xl font-bold mb-6" style="color: white;">Оставить отзыв</h1>
+
+    <div class="space-y-4">
+        {% if pending_reviews %}
+            {% for deal in pending_reviews %}
+            <div class="p-5 rounded-lg border border-dashed flex justify-between items-center" style="background-color: #1A1A1A; border-color: #262626;">
+                <div>
+                    <p class="text-sm font-bold mb-1" style="color: #D2C4B3;">Сделка {{ deal.deal_code }}</p>
+                    <p class="font-semibold text-sm" style="color: white;">{{ deal.product.name }}</p>
+                    <p class="text-xs mt-1" style="color: #999;">Владелец: {{ deal.owner.first_name }} {{ deal.owner.last_name }}</p>
+                    <p class="text-xs mt-1" style="color: #666;">Завершена: {{ deal.completed_at|date:"d.m.Y" }}</p>
+                </div>
+                <div>
+                    <button hx-get="{% url 'users:deal_review_modal' deal.id %}?from_tab=1"
+                            hx-target="#deal-review-container"
+                            hx-swap="innerHTML"
+                            onclick="document.getElementById('deal-review-container').classList.remove('hidden')"
+                            class="px-4 py-2 rounded-lg font-semibold text-sm transition-colors"
+                            style="background-color: #D2C4B3; color: black;"
+                            onmouseover="this.style.backgroundColor='#c1b2a0'"
+                            onmouseout="this.style.backgroundColor='#D2C4B3'">
+                        Оставить отзыв
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-12">
+                <p class="text-sm" style="color: #666;">У вас нет завершенных сделок, требующих отзыва</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div id="deal-review-container" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4"
+         onclick="if(event.target===this) closeDealReviewModal()">
+    </div>
+</div>
+
+<script>
+function closeDealReviewModal() {
+    document.getElementById('deal-review-container').classList.add('hidden');
+    document.getElementById('deal-review-container').innerHTML = '';
+}
+</script>

@@ -1,0 +1,18 @@
+{% if unread_count and unread_count > 0 %}
+<span id="{{ badge_id|default:'notification-badge' }}"
+      class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-4 h-4 px-1 flex items-center justify-center"
+      hx-get="{% url 'notifications:unread_count' %}?badge_id={{ badge_id|default:'notification-badge' }}"
+      hx-trigger="every 5s, refreshNotificationBadge from:body"
+      hx-swap="outerHTML"
+      data-count="{{ unread_count }}">
+    {{ unread_count }}
+</span>
+{% else %}
+<span id="{{ badge_id|default:'notification-badge' }}"
+      class="hidden"
+      hx-get="{% url 'notifications:unread_count' %}?badge_id={{ badge_id|default:'notification-badge' }}"
+      hx-trigger="every 5s, refreshNotificationBadge from:body"
+      hx-swap="outerHTML"
+      data-count="0">
+</span>
+{% endif %}

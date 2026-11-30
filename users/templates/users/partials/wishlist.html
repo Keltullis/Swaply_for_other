@@ -1,0 +1,75 @@
+<div class="space-y-6">
+    <h2 class="text-xl font-bold tracking-tight text-white font-serif">Список желаний</h2>
+    
+    {% if wishlist_items %}
+        <div class="space-y-4">
+            {% for item in wishlist_items %}
+            <div class="bg-[#1A1A1A] border border-dashed border-[#262626] rounded-lg p-4 hover:border-[#D2C4B3]/50 transition-colors">
+                <div class="flex gap-4">
+              
+                    <div class="w-24 h-24 flex-shrink-0 bg-[#0C0C0C] rounded-lg overflow-hidden">
+                        {% if item.product.main_image %}
+                            <img src="{{ item.product.main_image.url }}" 
+                                 alt="{{ item.product.name }}" 
+                                 class="w-full h-full object-cover cursor-pointer"
+                                 hx-get="{% url 'main:product_detail' item.product.slug %}"
+                                 hx-target="#main-content"
+                                 hx-push-url="true">
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center">
+                                <svg class="w-8 h-8 text-[#262626]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                        {% endif %}
+                    </div>
+
+             
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-sm font-medium text-white mb-1 cursor-pointer hover:text-[#D2C4B3] transition-colors"
+                            hx-get="{% url 'main:product_detail' item.product.slug %}"
+                            hx-target="#main-content"
+                            hx-push-url="true">
+                            {{ item.product.name|upper }}
+                        </h3>
+                        <p class="text-xs text-gray-600 font-mono">Добавлено: {{ item.added_at|date:"d.m.Y" }}</p>
+                    </div>
+
+                  
+                    <div class="flex flex-col gap-2 justify-center">
+                        <button 
+                            class="px-4 py-2 bg-[#D2C4B3] text-black text-xs font-semibold rounded-lg hover:bg-[#c1b2a0] transition-colors whitespace-nowrap uppercase"
+                            hx-get="{% url 'main:product_detail' item.product.slug %}"
+                            hx-target="#main-content"
+                            hx-push-url="true">
+                            Заказать
+                        </button>
+                        <button 
+                            class="px-4 py-2 border border-dashed border-[#262626] text-gray-400 text-xs font-medium rounded-lg hover:border-red-500/50 hover:text-red-400 transition-colors whitespace-nowrap"
+                            hx-post="{% url 'users:remove_from_wishlist' item.id %}"
+                            hx-target="#profile-main-content"
+                            hx-swap="innerHTML">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-16 bg-[#1A1A1A] rounded-lg border border-dashed border-[#262626]">
+            <svg class="mx-auto h-12 w-12 text-[#262626] mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <h3 class="text-sm font-medium text-white mb-2">Ваш список желаний пуст</h3>
+            <p class="text-sm text-gray-500 mb-6 font-mono">Добавьте товары, которые вам нравятся</p>
+            <button 
+                class="px-6 py-3 bg-[#D2C4B3] text-black text-sm font-semibold uppercase rounded-lg hover:bg-[#c1b2a0] transition-colors"
+                hx-get="{% url 'main:index' %}"
+                hx-target="#main-content"
+                hx-push-url="true">
+                Перейти к покупкам
+            </button>
+        </div>
+    {% endif %}
+</div>

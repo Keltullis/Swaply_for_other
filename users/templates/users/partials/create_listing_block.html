@@ -1,0 +1,24 @@
+<div style="background-color: #1A1A1A; border: 1px solid #262626;" class="p-6 rounded-lg shadow-lg">
+    <h2 class="text-xl font-semibold mb-4 tracking-wide" style="color: white;">
+        Создать объявление
+    </h2>
+    <p class="text-sm mb-4" style="color: #999;">
+        Разместите свой товар и начните продавать прямо сейчас!
+    </p>
+    <div class="space-y-2 mb-4">
+        <p class="text-xs" style="color: #666;">✓ Загрузите фотографии товара</p>
+        <p class="text-xs" style="color: #666;">✓ Добавьте описание</p>
+        <p class="text-xs" style="color: #666;">✓ Выберите категорию</p>
+        <p class="text-xs" style="color: #666;">✓ Укажите количество</p>
+    </div>
+    <button 
+        hx-get="{% url 'users:create_listing' %}" 
+        hx-target="#profile-main-content" 
+        hx-push-url="true"
+        class="w-full text-black font-semibold py-3 px-4 transition-colors duration-200 text-sm tracking-wide rounded"
+        style="background-color: #D2C4B3;"
+        onmouseover="this.style.backgroundColor='#c1b2a0'"
+        onmouseout="this.style.backgroundColor='#D2C4B3'">
+        Создать объявление
+    </button>
+</div>

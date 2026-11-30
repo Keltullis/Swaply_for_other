@@ -1,0 +1,170 @@
+<div>
+    <div class="mb-6">
+        <button hx-get="{% url 'moderator:user_search' %}"
+                hx-target="#moderator-content"
+                hx-swap="innerHTML"
+                class="text-gray-500 hover:text-[#D2C4B3] flex items-center gap-2 text-sm uppercase tracking-wider transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Назад к поиску
+        </button>
+    </div>
+
+    <div class="border border-dashed border-[#333] p-4 sm:p-6 relative mb-6">
+        <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+        <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+        <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+        <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+        
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-white uppercase tracking-tight">{{ viewed_user.first_name }} {{ viewed_user.last_name }}</h2>
+                <p class="text-gray-500 text-sm mt-1">{{ viewed_user.email }}</p>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    <span class="text-xs text-gray-600">ID: {{ viewed_user.id }}</span>
+                    <span class="text-[#333]">|</span>
+                    <span class="text-xs text-gray-600">Дата регистрации: {{ viewed_user.date_joined|date:"d.m.Y H:i" }}</span>
+                    {% if viewed_user.is_blocked %}
+                        <span class="px-2 py-0.5 text-xs font-medium bg-red-900 text-red-300 rounded">Заблокирован</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div>
+                {% if viewed_user.is_blocked %}
+                    <form method="post" action="{% url 'moderator:unblock_user' viewed_user.id %}"
+                          hx-post="{% url 'moderator:unblock_user' viewed_user.id %}"
+                          hx-target="#moderator-content"
+                          hx-swap="innerHTML">
+                        {% csrf_token %}
+                        <button type="submit" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium uppercase tracking-wider rounded transition-colors">
+                            Разблокировать
+                        </button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{% url 'moderator:block_user' viewed_user.id %}"
+                          hx-post="{% url 'moderator:block_user' viewed_user.id %}"
+                          hx-target="#moderator-content"
+                          hx-swap="innerHTML">
+                        {% csrf_token %}
+                        <input type="text" name="block_reason" placeholder="Причина блокировки" class="hidden">
+                        <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium uppercase tracking-wider rounded transition-colors"
+                                onclick="return confirm('Заблокировать пользователя {{ viewed_user.email }}?')">
+                            Заблокировать
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if viewed_user.block_reason %}
+            <div class="bg-red-900/20 border border-red-500/30 rounded-lg p-3 mb-4">
+                <p class="text-xs text-red-400 uppercase tracking-wider mb-1">Причина блокировки</p>
+                <p class="text-sm text-red-300">{{ viewed_user.block_reason }}</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="border border-dashed border-[#333] p-4 relative">
+            <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333]"></div>
+            <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333]"></div>
+            <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333]"></div>
+            <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333]"></div>
+            
+            <h3 class="text-lg font-bold text-white mb-4 uppercase tracking-tight">Объявления</h3>
+            
+            {% if listings %}
+                <div class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar pr-2">
+                    {% for product in listings %}
+                        <div class="bg-[#1A1A1A] p-3 rounded">
+                            <div class="flex gap-3">
+                                {% if product.main_image %}
+                                    <img src="{{ product.main_image.url }}" class="w-12 h-12 object-cover rounded">
+                                {% else %}
+                                    <div class="w-12 h-12 bg-[#262626] rounded flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-[#333]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                        </svg>
+                                    </div>
+                                {% endif %}
+                                <div class="flex-1">
+                                    <p class="text-white text-sm font-medium">{{ product.name }}</p>
+                                    <p class="text-gray-500 text-xs">{{ product.category.name }}</p>
+                                    <p class="text-xs text-gray-600 mt-1">{{ product.created_at|date:"d.m.Y" }}</p>
+                                </div>
+                                <div>
+                                    {% if product.is_active %}
+                                        <span class="text-xs bg-green-900 text-green-300 px-2 py-0.5 rounded">Активно</span>
+                                    {% else %}
+                                        <span class="text-xs bg-gray-700 text-gray-400 px-2 py-0.5 rounded">Неактивно</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-sm text-center py-8">Нет объявлений</p>
+            {% endif %}
+        </div>
+        
+        <div class="border border-dashed border-[#333] p-4 relative">
+            <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333]"></div>
+            <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333]"></div>
+            <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333]"></div>
+            <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333]"></div>
+            
+            <h3 class="text-lg font-bold text-white mb-4 uppercase tracking-tight">Сделки (получатель)</h3>
+            
+            {% if deals_as_initiator %}
+                <div class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar pr-2 mb-6">
+                    {% for deal in deals_as_initiator %}
+                        <div class="bg-[#1A1A1A] p-3 rounded">
+                            <p class="text-white text-sm font-medium">{{ deal.product.name }}</p>
+                            <p class="text-gray-500 text-xs">Владелец: {{ deal.owner.first_name }} {{ deal.owner.last_name }}</p>
+                            <div class="flex justify-between items-center mt-1">
+                                <span class="text-xs text-gray-600">{{ deal.created_at|date:"d.m.Y" }}</span>
+                                {% if deal.status == 'active' %}
+                                    <span class="text-xs bg-yellow-900 text-yellow-300 px-2 py-0.5 rounded">Активная</span>
+                                {% elif deal.status == 'completed' %}
+                                    <span class="text-xs bg-green-900 text-green-300 px-2 py-0.5 rounded">Выполнена</span>
+                                {% else %}
+                                    <span class="text-xs bg-red-900 text-red-300 px-2 py-0.5 rounded">Отменена</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-sm text-center py-4 mb-6">Нет сделок как получатель</p>
+            {% endif %}
+            
+            <h3 class="text-lg font-bold text-white mb-4 uppercase tracking-tight">Сделки (владелец)</h3>
+            
+            {% if deals_as_owner %}
+                <div class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar pr-2">
+                    {% for deal in deals_as_owner %}
+                        <div class="bg-[#1A1A1A] p-3 rounded">
+                            <p class="text-white text-sm font-medium">{{ deal.product.name }}</p>
+                            <p class="text-gray-500 text-xs">Получатель: {{ deal.initiator.first_name }} {{ deal.initiator.last_name }}</p>
+                            <div class="flex justify-between items-center mt-1">
+                                <span class="text-xs text-gray-600">{{ deal.created_at|date:"d.m.Y" }}</span>
+                                {% if deal.status == 'active' %}
+                                    <span class="text-xs bg-yellow-900 text-yellow-300 px-2 py-0.5 rounded">Активная</span>
+                                {% elif deal.status == 'completed' %}
+                                    <span class="text-xs bg-green-900 text-green-300 px-2 py-0.5 rounded">Выполнена</span>
+                                {% else %}
+                                    <span class="text-xs bg-red-900 text-red-300 px-2 py-0.5 rounded">Отменена</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-sm text-center py-8">Нет сделок как владелец</p>
+            {% endif %}
+        </div>
+    </div>
+</div>

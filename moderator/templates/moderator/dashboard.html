@@ -1,0 +1,396 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-[#0C0C0C] py-6 px-3 sm:py-12 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+   
+        <div class="border border-dashed border-[#333] p-4 sm:p-6 mb-6 sm:mb-8 relative">
+            <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+            <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+            <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+            <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+            
+            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight uppercase">
+                Панель модератора
+            </h1>
+            <p class="text-gray-500 text-sm uppercase tracking-wider mt-1">Управление платформой</p>
+        </div>
+
+    
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-6 mb-6 sm:mb-8">
+       
+            <div class="border border-dashed border-[#333] p-3 sm:p-6 relative hover:border-[#D2C4B3] transition-colors group">
+                <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-medium text-gray-500 mb-1 uppercase tracking-wider">На модерации</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-[#D2C4B3]" id="pending-count">{{ pending_count }}</p>
+                    </div>
+                    <svg class="w-8 h-8 sm:w-10 sm:h-10 text-[#333] hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+          
+            <div class="border border-dashed border-[#333] p-3 sm:p-6 relative hover:border-[#D2C4B3] transition-colors group">
+                <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-medium text-gray-500 mb-1 uppercase tracking-wider">Одобрено</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-white" id="approved-count">{{ approved_count }}</p>
+                    </div>
+                    <svg class="w-8 h-8 sm:w-10 sm:h-10 text-[#333] hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+           
+            <div class="border border-dashed border-[#333] p-3 sm:p-6 relative hover:border-[#D2C4B3] transition-colors group">
+                <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-medium text-gray-500 mb-1 uppercase tracking-wider">Отклонено</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-gray-400" id="rejected-count">{{ rejected_count }}</p>
+                    </div>
+                    <svg class="w-8 h-8 sm:w-10 sm:h-10 text-[#333] hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+            
+          
+            <div class="border border-dashed border-[#333] p-3 sm:p-6 relative hover:border-[#D2C4B3] transition-colors group">
+                <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-medium text-gray-500 mb-1 uppercase tracking-wider">Обращения</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-red-400" id="disputes-count">{{ disputes_count }}</p>
+                    </div>
+                    <svg class="w-8 h-8 sm:w-10 sm:h-10 text-[#333] hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                    </svg>
+                </div>
+            </div>
+
+         
+            <div class="border border-dashed border-[#333] p-3 sm:p-6 relative hover:border-[#D2C4B3] transition-colors group">
+                <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-medium text-gray-500 mb-1 uppercase tracking-wider">Жалобы в чатах</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-orange-400" id="chat-complaints-count">{{ chat_complaints_count }}</p>
+                    </div>
+                    <svg class="w-8 h-8 sm:w-10 sm:h-10 text-[#333] hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2z"/>
+                    </svg>
+                </div>
+            </div>
+
+         
+            <div class="border border-dashed border-[#333] p-3 sm:p-6 relative hover:border-[#D2C4B3] transition-colors group">
+                <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-[#333] group-hover:border-[#D2C4B3] transition-colors"></div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-medium text-gray-500 mb-1 uppercase tracking-wider">Обмены</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-white" id="deals-count">{{ deals_count }}</p>
+                    </div>
+                    <svg class="w-8 h-8 sm:w-10 sm:h-10 text-[#333] hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="border border-dashed border-[#333] relative">
+            <div class="absolute -top-1 -left-1 w-3 h-3 border-t border-l border-[#333]"></div>
+            <div class="absolute -top-1 -right-1 w-3 h-3 border-t border-r border-[#333]"></div>
+            <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b border-l border-[#333]"></div>
+            <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b border-r border-[#333]"></div>
+            
+          
+            <div class="border-b border-dashed border-[#333] p-3 bg-[#0C0C0C]">
+                <form class="flex gap-2" 
+                      hx-get="{% url 'moderator:user_search' %}"
+                      hx-target="#moderator-content"
+                      hx-swap="innerHTML"
+                      hx-trigger="submit, search">
+                    <input type="text" 
+                           name="q" 
+                           placeholder="Поиск пользователей по email, имени, фамилии..."
+                           class="flex-1 bg-[#1A1A1A] border border-[#262626] rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-[#D2C4B3] transition-colors">
+                    <button type="submit" 
+                            class="px-4 py-2 bg-[#D2C4B3] text-black text-sm font-medium uppercase tracking-wider rounded-lg hover:bg-white transition-colors">
+                        Найти
+                    </button>
+                </form>
+            </div>
+            
+         
+            <div class="sm:hidden border-b border-dashed border-[#333] p-3" x-data="{ tabsOpen: false, currentTab: '{{ active_tab }}' }">
+                <button @click="tabsOpen = !tabsOpen" 
+                        class="w-full flex items-center justify-between px-4 py-3 bg-[#1A1A1A] border border-[#333] text-white text-sm uppercase tracking-wider">
+                    <span x-text="currentTab === 'pending' ? 'На модерации' : currentTab === 'approved' ? 'Одобренные' : currentTab === 'rejected' ? 'Отклоненные' : currentTab === 'disputes' ? 'Обращения' : currentTab === 'chat-complaints' ? 'Жалобы' : currentTab === 'deals' ? 'Обмены' : 'Поиск'">На модерации</span>
+                    <svg class="w-5 h-5 transition-transform" :class="tabsOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+                
+                <div x-show="tabsOpen" 
+                     x-transition:enter="transition ease-out duration-200"
+                     x-transition:enter-start="opacity-0 -translate-y-2"
+                     x-transition:enter-end="opacity-100 translate-y-0"
+                     x-transition:leave="transition ease-in duration-150"
+                     x-transition:leave-start="opacity-100 translate-y-0"
+                     x-transition:leave-end="opacity-0 -translate-y-2"
+                     @click.away="tabsOpen = false"
+                     class="mt-2 bg-[#1A1A1A] border border-[#333] divide-y divide-[#333]">
+                    <button type="button"
+                            @click="currentTab = 'pending'; tabsOpen = false"
+                            hx-get="{% url 'moderator:pending_listings' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="mobile-tab-link w-full px-4 py-3 text-left text-sm uppercase tracking-wider flex items-center justify-between hover:bg-[#262626] transition-colors"
+                            :class="currentTab === 'pending' ? 'text-[#D2C4B3]' : 'text-gray-400'">
+                        <span>На модерации</span>
+                        {% if pending_count > 0 %}
+                            <span class="bg-[#D2C4B3] text-black py-0.5 px-2 text-xs font-bold">{{ pending_count }}</span>
+                        {% endif %}
+                    </button>
+                    <button type="button"
+                            @click="currentTab = 'approved'; tabsOpen = false"
+                            hx-get="{% url 'moderator:approved_listings' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="mobile-tab-link w-full px-4 py-3 text-left text-sm uppercase tracking-wider hover:bg-[#262626] transition-colors"
+                            :class="currentTab === 'approved' ? 'text-[#D2C4B3]' : 'text-gray-400'">
+                        Одобренные
+                    </button>
+                    <button type="button"
+                            @click="currentTab = 'rejected'; tabsOpen = false"
+                            hx-get="{% url 'moderator:rejected_listings' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="mobile-tab-link w-full px-4 py-3 text-left text-sm uppercase tracking-wider hover:bg-[#262626] transition-colors"
+                            :class="currentTab === 'rejected' ? 'text-[#D2C4B3]' : 'text-gray-400'">
+                        Отклоненные
+                    </button>
+                    <button type="button"
+                            @click="currentTab = 'disputes'; tabsOpen = false"
+                            hx-get="{% url 'moderator:review_disputes' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="mobile-tab-link w-full px-4 py-3 text-left text-sm uppercase tracking-wider flex items-center justify-between hover:bg-[#262626] transition-colors"
+                            :class="currentTab === 'disputes' ? 'text-[#D2C4B3]' : 'text-gray-400'">
+                        <span>Обращения</span>
+                        {% if disputes_count > 0 %}
+                            <span class="bg-red-500 text-white py-0.5 px-2 text-xs font-bold">{{ disputes_count }}</span>
+                        {% endif %}
+                    </button>
+                    <button type="button"
+                            @click="currentTab = 'chat-complaints'; tabsOpen = false"
+                            hx-get="{% url 'moderator:chat_complaints' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="mobile-tab-link w-full px-4 py-3 text-left text-sm uppercase tracking-wider flex items-center justify-between hover:bg-[#262626] transition-colors"
+                            :class="currentTab === 'chat-complaints' ? 'text-[#D2C4B3]' : 'text-gray-400'">
+                        <span>Жалобы</span>
+                        {% if chat_complaints_count > 0 %}
+                            <span class="bg-orange-500 text-white py-0.5 px-2 text-xs font-bold">{{ chat_complaints_count }}</span>
+                        {% endif %}
+                    </button>
+                    <button type="button"
+                            @click="currentTab = 'deals'; tabsOpen = false"
+                            hx-get="{% url 'moderator:all_deals' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="mobile-tab-link w-full px-4 py-3 text-left text-sm uppercase tracking-wider hover:bg-[#262626] transition-colors"
+                            :class="currentTab === 'deals' ? 'text-[#D2C4B3]' : 'text-gray-400'">
+                        Обмены
+                    </button>
+                </div>
+            </div>
+            
+          
+            <div class="border-b border-dashed border-[#333] hidden sm:block overflow-x-auto">
+                <nav class="flex" aria-label="Tabs" id="moderator-tabs">
+                    <button type="button"
+                            data-tab="pending"
+                            hx-get="{% url 'moderator:pending_listings' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="tab-link flex-1 py-3 sm:py-4 px-3 sm:px-6 text-xs sm:text-sm font-medium uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap
+                                   {% if active_tab == 'pending' %}border-[#D2C4B3] text-[#D2C4B3]{% else %}border-transparent text-gray-500 hover:text-white{% endif %}">
+                        На модерации
+                        {% if pending_count > 0 %}
+                            <span class="ml-1 sm:ml-2 bg-[#D2C4B3] text-black py-0.5 px-1.5 sm:px-2 text-xs font-bold">{{ pending_count }}</span>
+                        {% endif %}
+                    </button>
+                    <button type="button"
+                            data-tab="approved"
+                            hx-get="{% url 'moderator:approved_listings' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="tab-link flex-1 py-3 sm:py-4 px-3 sm:px-6 text-xs sm:text-sm font-medium uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap
+                                   {% if active_tab == 'approved' %}border-[#D2C4B3] text-[#D2C4B3]{% else %}border-transparent text-gray-500 hover:text-white{% endif %}">
+                        Одобренные
+                    </button>
+                    <button type="button"
+                            data-tab="rejected"
+                            hx-get="{% url 'moderator:rejected_listings' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="tab-link flex-1 py-3 sm:py-4 px-3 sm:px-6 text-xs sm:text-sm font-medium uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap
+                                   {% if active_tab == 'rejected' %}border-[#D2C4B3] text-[#D2C4B3]{% else %}border-transparent text-gray-500 hover:text-white{% endif %}">
+                        Отклоненные
+                    </button>
+                    <button type="button"
+                            data-tab="disputes"
+                            hx-get="{% url 'moderator:review_disputes' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="tab-link flex-1 py-3 sm:py-4 px-3 sm:px-6 text-xs sm:text-sm font-medium uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap
+                                   {% if active_tab == 'disputes' %}border-[#D2C4B3] text-[#D2C4B3]{% else %}border-transparent text-gray-500 hover:text-white{% endif %}">
+                        Обращения
+                        {% if disputes_count > 0 %}
+                            <span class="ml-1 sm:ml-2 bg-red-500 text-white py-0.5 px-1.5 sm:px-2 text-xs font-bold">{{ disputes_count }}</span>
+                        {% endif %}
+                    </button>
+                    <button type="button"
+                            data-tab="chat-complaints"
+                            hx-get="{% url 'moderator:chat_complaints' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="tab-link flex-1 py-3 sm:py-4 px-3 sm:px-6 text-xs sm:text-sm font-medium uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap
+                                   {% if active_tab == 'chat-complaints' %}border-[#D2C4B3] text-[#D2C4B3]{% else %}border-transparent text-gray-500 hover:text-white{% endif %}">
+                        Жалобы
+                        {% if chat_complaints_count > 0 %}
+                            <span class="ml-1 sm:ml-2 bg-orange-500 text-white py-0.5 px-1.5 sm:px-2 text-xs font-bold">{{ chat_complaints_count }}</span>
+                        {% endif %}
+                    </button>
+                    <button type="button"
+                            data-tab="deals"
+                            hx-get="{% url 'moderator:all_deals' %}"
+                            hx-target="#moderator-content"
+                            hx-swap="innerHTML"
+                            class="tab-link flex-1 py-3 sm:py-4 px-3 sm:px-6 text-xs sm:text-sm font-medium uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap
+                                   {% if active_tab == 'deals' %}border-[#D2C4B3] text-[#D2C4B3]{% else %}border-transparent text-gray-500 hover:text-white{% endif %}">
+                        Обмены
+                    </button>
+                </nav>
+            </div>
+
+           
+            <div id="moderator-content" class="p-3 sm:p-6">
+                {% if active_tab == 'approved' %}
+                    {% include 'moderator/partials/approved_listings.html' with listings=approved_listings %}
+                {% elif active_tab == 'rejected' %}
+                    {% include 'moderator/partials/rejected_listings.html' with listings=rejected_listings %}
+                {% elif active_tab == 'disputes' %}
+                    {% include 'moderator/partials/review_disputes.html' with disputes=disputes %}
+                {% elif active_tab == 'chat-complaints' %}
+                    {% include 'moderator/partials/chat_complaints.html' with complaints=complaints %}
+                {% elif active_tab == 'deals' %}
+                    {% include 'moderator/partials/all_deals.html' with deals=deals %}
+                {% elif active_tab == 'pending' %}
+                    {% include 'moderator/partials/pending_listings.html' with listings=pending_listings %}
+                {% else %}
+                    {% include 'moderator/partials/recent_pending.html' %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function convertLocalTimes() {
+        document.querySelectorAll('.js-local-time').forEach(function(el) {
+            var utc = el.getAttribute('data-utc');
+            if (utc) {
+                var date = new Date(utc);
+                var day = String(date.getDate()).padStart(2, '0');
+                var month = String(date.getMonth() + 1).padStart(2, '0');
+                var year = date.getFullYear();
+                var hours = String(date.getHours()).padStart(2, '0');
+                var minutes = String(date.getMinutes()).padStart(2, '0');
+                el.textContent = day + '.' + month + '.' + year + ' ' + hours + ':' + minutes;
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        convertLocalTimes();
+        
+        const tabs = document.querySelectorAll('.tab-link');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => {
+                    t.classList.remove('border-[#D2C4B3]', 'text-[#D2C4B3]');
+                    t.classList.add('border-transparent', 'text-gray-500');
+                });
+                
+                this.classList.remove('border-transparent', 'text-gray-500');
+                this.classList.add('border-[#D2C4B3]', 'text-[#D2C4B3]');
+            });
+        });
+        
+        document.body.addEventListener('htmx:afterSwap', convertLocalTimes);
+        
+        document.body.addEventListener('updateCounts', function(evt) {
+            const data = evt.detail;
+            if (data.pending !== undefined) {
+                const pendingCount = document.getElementById('pending-count');
+                if (pendingCount) pendingCount.textContent = data.pending;
+            }
+            if (data.approved !== undefined) {
+                const approvedCount = document.getElementById('approved-count');
+                if (approvedCount) approvedCount.textContent = data.approved;
+            }
+            if (data.rejected !== undefined) {
+                const rejectedCount = document.getElementById('rejected-count');
+                if (rejectedCount) rejectedCount.textContent = data.rejected;
+            }
+            if (data.disputes !== undefined) {
+                const disputesCount = document.getElementById('disputes-count');
+                if (disputesCount) disputesCount.textContent = data.disputes;
+            }
+            if (data.chat_complaints !== undefined) {
+                const chatComplaintsCount = document.getElementById('chat-complaints-count');
+                if (chatComplaintsCount) chatComplaintsCount.textContent = data.chat_complaints;
+            }
+            if (data.deals !== undefined) {
+                const dealsCount = document.getElementById('deals-count');
+                if (dealsCount) dealsCount.textContent = data.deals;
+            }
+        });
+    });
+</script>
+{% endblock %}

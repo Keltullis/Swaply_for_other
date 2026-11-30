@@ -1,0 +1,18 @@
+<div class="space-y-4">
+    <div class="flex justify-between text-sm">
+        <span class="text-gray-400 font-mono">Товаров:</span>
+        <span class="font-semibold text-white">{{ cart.total_items }}</span>
+    </div>
+    
+    <div class="border-t border-dashed border-[#262626] pt-4 space-y-3">
+        <a href="{% url 'orders:checkout' %}" 
+           class="block w-full bg-[#D2C4B3] text-black text-center py-4 px-6 text-sm font-semibold uppercase rounded-lg hover:bg-[#c1b2a0] transition-colors">
+            Оформить заказ
+        </a>
+        
+        <button onclick="closeCart()" 
+                class="w-full py-3 px-6 text-sm font-medium rounded-lg border border-dashed border-[#262626] text-gray-400 hover:text-white hover:border-gray-600 transition-colors">
+            Продолжить покупки
+        </button>
+    </div>
+</div>
